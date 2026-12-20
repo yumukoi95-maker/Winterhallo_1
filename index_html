@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>❄️ 雪の結晶ラボ — ウィンタースクール2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pg-event: #FFB800;
+      --pg-motion: #3B9EFF;
+      --pg-action: #9B51E0;
+      --pg-control: #FF9F1C;
+      --pg-operator: #2ECC71;
+      --pg-var: #F97316;
+      --pg-func: #FF5C8D;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #dff4ff 0%, #eef8ff 45%, #e2ecff 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-code {
+      font-family: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Furigana toggle */
+    body.hide-furigana rt {
+      display: none;
+    }
+    ruby rt {
+      font-size: 0.62em;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* Animated falling snow background */
+    #snow-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake-bg {
+      position: absolute;
+      top: -24px;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 0 6px rgba(125, 211, 252, 0.8);
+      animation: snowfall linear infinite;
+      user-select: none;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-24px) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0; }
+    }
+
+    /* 3D Ice & Water Cubes */
+    .cube-ice {
+      background: linear-gradient(135deg, #e0f7ff 0%, #7dd3fc 45%, #38bdf8 100%);
+      border: 2px solid #bae6fd;
+      box-shadow:
+        inset 3px 3px 6px rgba(255, 255, 255, 0.9),
+        inset -3px -3px 6px rgba(2, 132, 199, 0.45),
+        0 4px 10px rgba(56, 189, 248, 0.45);
+      position: relative;
+      overflow: hidden;
+      animation: cubePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cube-ice::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.65) 45%, transparent 70%);
+      animation: iceShimmer 3s infinite;
+    }
+    @keyframes iceShimmer {
+      0%, 100% { transform: translateX(-120%); }
+      50% { transform: translateX(120%); }
+    }
+
+    .cube-water {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 50%, #1d4ed8 100%);
+      border: 2px solid #7dd3fc;
+      box-shadow:
+        inset 3px 3px 8px rgba(186, 230, 253, 0.75),
+        inset -3px -3px 8px rgba(30, 58, 138, 0.6),
+        0 4px 12px rgba(2, 132, 199, 0.5);
+      position: relative;
+      overflow: hidden;
+      animation: cubePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cube-water::after {
+      content: '';
+      position: absolute;
+      width: 140%;
+      height: 140%;
+      top: -20%;
+      left: -20%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), transparent 55%);
+      animation: waterRipple 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes waterRipple {
+      0% { transform: scale(0.95) translate(0, 0); }
+      100% { transform: scale(1.08) translate(4px, 4px); }
+    }
+
+    @keyframes cubePop {
+      0% { transform: scale(0.3); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Authentic Playgram Block Styles */
+    .pg-block {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      line-height: 1.3;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.35);
+      position: relative;
+      transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+      margin-bottom: 4px;
+      max-width: 100%;
+    }
+    .pg-hat {
+      background: var(--pg-event);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+    .pg-func-hat {
+      background: var(--pg-func);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+    .pg-motion { background: var(--pg-motion); }
+    .pg-action { background: var(--pg-action); }
+    .pg-var { background: var(--pg-var); }
+    .pg-func { background: var(--pg-func); }
+
+    /* C-shaped Control Block */
+    .pg-c-wrap {
+      border-left: 10px solid var(--pg-control);
+      border-radius: 10px;
+      background: rgba(255, 159, 28, 0.08);
+      margin-bottom: 6px;
+      transition: box-shadow 0.15s;
+    }
+    .pg-c-head {
+      background: var(--pg-control);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 7px 12px;
+      border-radius: 8px 10px 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.14);
+    }
+    .pg-c-body {
+      padding: 6px 6px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .pg-c-else {
+      background: var(--pg-control);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 4px 12px;
+      border-radius: 0 8px 8px 0;
+      display: inline-block;
+      margin: 2px 0;
+    }
+    .pg-c-foot {
+      height: 10px;
+      background: var(--pg-control);
+      border-radius: 0 0 10px 4px;
+      width: 110px;
+    }
+
+    /* Pills inside blocks */
+    .pg-num {
+      background: #ffffff;
+      color: #1e293b;
+      padding: 1px 9px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .pg-var-pill {
+      background: #ea580c;
+      border: 2px solid #fed7aa;
+      color: #fff;
+      padding: 1px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .pg-op-pill {
+      background: var(--pg-operator);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 6px;
+      clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0% 50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 800;
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+    .pg-select {
+      background: #fffbeb;
+      color: #b45309;
+      border: 2px solid #f59e0b;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Active execution glow */
+    .active-block {
+      box-shadow: 0 0 0 4px #fde047, 0 0 18px rgba(250, 204, 21, 0.9) !important;
+      transform: scale(1.02);
+      z-index: 5;
+    }
+    .active-py-line {
+      background: rgba(250, 204, 21, 0.28) !important;
+      border-left: 4px solid #facc15 !important;
+      color: #fef08a !important;
+    }
+
+    /* Spot-the-repeated-code highlight */
+    .spot-target {
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .spot-target:hover {
+      filter: brightness(1.08);
+    }
+    .spot-found {
+      outline: 3px dashed #ec4899;
+      outline-offset: 2px;
+      background: rgba(236, 72, 153, 0.14) !important;
+      border-radius: 10px;
+    }
+
+    /* Robot smooth hop */
+    #robot-sprite {
+      transition: left 0.22s cubic-bezier(0.34, 1.4, 0.64, 1), top 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+      pointer-events: none;
+      z-index: 25;
+    }
+    .robot-hop {
+      animation: hopBounce 0.25s ease-out;
+    }
+    @keyframes hopBounce {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -68%) scale(1.12); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Sparkle burst */
+    .sparkle-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 30;
+      animation: sparkleOut 0.55s ease-out forwards;
+    }
+    @keyframes sparkleOut {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+    }
+
+    /* Variable card pulse */
+    @keyframes varPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.09); box-shadow: 0 0 18px rgba(249, 115, 22, 0.6); }
+      100% { transform: scale(1); }
+    }
+    .var-changed {
+      animation: varPulse 0.4s ease-out;
+    }
+
+    /* Print styling for Certificate */
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-card, #certificate-card * { visibility: visible; }
+      #certificate-card {
+        position: fixed;
+        inset: 16px;
+        margin: 0;
+        box-shadow: none !important;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.15); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.55); border-radius: 99px; }
+  </style>
+</head>
+<body class="relative">
+  <!-- Falling Snow Background -->
+  <div id="snow-bg" aria-hidden="true"></div>
+
+  <!-- Main App Container -->
+  <div class="relative z-10 max-w-[1380px] mx-auto px-3 sm:px-5 py-3 sm:py-4">
+
+    <!-- Top Header -->
+    <header class="bg-white/90 backdrop-blur-md border-2 border-sky-200 rounded-3xl shadow-lg px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-2xl shadow-md text-white">
+          ❄️
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-black text-sky-900 tracking-tight">
+              <ruby>雪<rt>ゆき</rt></ruby>の<ruby>結晶<rt>けっしょう</rt></ruby>ラボ
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm">
+              ウィンタースクール2026
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-sky-700">
+            プレイグラム<ruby>日本語<rt>にほんご</rt></ruby>ブロック × Pythonプログラミング
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-furigana" onclick="toggleFurigana()" class="px-3.5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 transition active:scale-95">
+          🔤 ふりがな：ON
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="px-3.5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-300 transition active:scale-95">
+          🔊 おと：ON
+        </button>
+      </div>
+    </header>
+
+    <!-- 5 Lesson Navigation Tabs -->
+    <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4" aria-label="レッスンメニュー">
+      <button onclick="switchLesson('beginner')" id="tab-beginner" class="lesson-tab px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 shadow-sm">
+        <span>🌟</span><span><ruby>初級<rt>しょきゅう</rt></ruby>：つくろう</span>
+      </button>
+      <button onclick="switchLesson('intermediate')" id="tab-intermediate" class="lesson-tab px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 shadow-sm">
+        <span>🌡️</span><span><ruby>中級<rt>ちゅうきゅう</rt></ruby>：<ruby>成長<rt>せいちょう</rt></ruby>ラボ</span>
+      </button>
+      <button onclick="switchLesson('advanced')" id="tab-advanced" class="lesson-tab px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 shadow-sm">
+        <span>🎓</span><span><ruby>上級<rt>じょうきゅう</rt></ruby>：<ruby>関数<rt>かんすう</rt></ruby>マスター</span>
+      </button>
+      <button onclick="switchLesson('sandbox')" id="tab-sandbox" class="lesson-tab px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 shadow-sm">
+        <span>🐍</span><span>じゆうPython<ruby>道場<rt>どうじょう</rt></ruby></span>
+      </button>
+      <button onclick="switchLesson('quiz')" id="tab-quiz" class="lesson-tab col-span-2 sm:col-span-1 px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 shadow-sm">
+        <span>🏆</span><span>ハカセ<ruby>認定<rt>にんてい</rt></ruby>テスト</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace (Simulator + Lesson Panel) — hidden when Quiz tab is active -->
+    <div id="workspace-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN: Interactive Snow Crystal Simulator (5 cols on lg) -->
+      <section class="lg:col-span-5 bg-white/95 backdrop-blur-md border-2 border-sky-200 rounded-3xl shadow-xl p-4 flex flex-col gap-3">
+        <!-- Simulator Header -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🤖</span>
+            <h2 class="font-black text-sky-900 text-base sm:text-lg">
+              <ruby>雪<rt>ゆき</rt></ruby>の<ruby>結晶<rt>けっしょう</rt></ruby>ロボット
+            </h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-blueprint" onclick="toggleBlueprint()" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sky-100 text-sky-800 border border-sky-300 hover:bg-sky-200 transition">
+              🔢 <ruby>設計図<rt>せっけいず</rt></ruby>：ON
+            </button>
+            <div id="grid-size-switcher" class="hidden flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+              <button onclick="setGridSize(7)" class="grid-size-btn px-2 py-0.5 rounded-lg text-xs font-extrabold" data-size="7">7×7</button>
+              <button onclick="setGridSize(9)" class="grid-size-btn px-2 py-0.5 rounded-lg text-xs font-extrabold" data-size="9">9×9</button>
+              <button onclick="setGridSize(11)" class="grid-size-btn px-2 py-0.5 rounded-lg text-xs font-extrabold" data-size="11">11×11</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Grid Container -->
+        <div class="relative w-full max-w-[430px] mx-auto aspect-square bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-50 rounded-2xl border-4 border-sky-300 shadow-inner p-2 select-none overflow-hidden">
+          <!-- Jump Trail SVG Overlay -->
+          <svg id="trail-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+
+          <!-- Symmetry Axis Overlays (for Beginner Explorer) -->
+          <div id="sym-line-v" class="hidden absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 border-l-4 border-dashed border-rose-500 z-20 pointer-events-none">
+            <span class="absolute top-1 left-2 bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full whitespace-nowrap shadow">左右対称</span>
+          </div>
+          <div id="sym-line-h" class="hidden absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 border-t-4 border-dashed border-rose-500 z-20 pointer-events-none">
+            <span class="absolute left-1 top-1.5 bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full whitespace-nowrap shadow">上下対称</span>
+          </div>
+
+          <!-- Grid Cells -->
+          <div id="snow-grid" class="w-full h-full grid gap-1 relative z-10"></div>
+
+          <!-- Start Flag Marker -->
+          <div id="start-flag" class="hidden absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-1/2 transition-all duration-200">
+            <div class="bg-rose-500/95 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow-md border border-white flex items-center gap-0.5 whitespace-nowrap">
+              🚩スタート
+            </div>
+          </div>
+
+          <!-- Cute Snow Crystal Robot Sprite -->
+          <div id="robot-sprite" class="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-md">
+              <!-- Cat ears -->
+              <polygon points="14,18 22,6 28,18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"/>
+              <polygon points="50,18 42,6 36,18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Floating rings (hands) -->
+              <circle cx="8" cy="36" r="5" fill="#fff" stroke="#64748b" stroke-width="2.5"/>
+              <circle cx="56" cy="36" r="5" fill="#fff" stroke="#64748b" stroke-width="2.5"/>
+              <!-- Body -->
+              <rect x="13" y="14" width="38" height="38" rx="18" fill="#ffffff" stroke="#ec4899" stroke-width="3"/>
+              <!-- Pink scarf / stripe -->
+              <path d="M15 41 Q32 48 49 41 L47 48 Q32 54 17 48 Z" fill="#ec4899"/>
+              <!-- Eyes -->
+              <ellipse cx="25" cy="30" rx="3.5" ry="5" fill="#ec4899"/>
+              <ellipse cx="39" cy="30" rx="3.5" ry="5" fill="#ec4899"/>
+              <circle cx="24" cy="28" r="1.4" fill="#fff"/>
+              <circle cx="38" cy="28" r="1.4" fill="#fff"/>
+              <!-- Blush -->
+              <ellipse cx="19" cy="35" rx="3" ry="1.8" fill="#fbcfe8"/>
+              <ellipse cx="45" cy="35" rx="3" ry="1.8" fill="#fbcfe8"/>
+            </svg>
+          </div>
+
+          <!-- Sparkle Layer -->
+          <div id="sparkle-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+        </div>
+
+        <!-- Playgram Controls Bar -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-play" onclick="togglePlay()" class="px-4 py-2.5 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white shadow-md active:scale-95 transition flex items-center gap-1.5">
+              ▶ <ruby>再生<rt>さいせい</rt></ruby>
+            </button>
+            <button id="btn-step" onclick="stepOnce()" class="px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm bg-sky-500 hover:bg-sky-600 text-white shadow-md active:scale-95 transition">
+              ⏭ 1ステップ
+            </button>
+            <button id="btn-eraser" onclick="eraserReset()" title="消しゴムボタン：キューブをぜんぶ消してロボットを元にもどすよ！" class="px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300 active:scale-95 transition">
+              🧹 <ruby>消<rt>け</rt></ruby>しゴム
+            </button>
+          </div>
+
+          <!-- Speed Selector -->
+          <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-sky-200">
+            <button onclick="setSpeed(520)" class="speed-btn px-2 py-1 rounded-lg text-xs font-extrabold" data-speed="520">🐢 ゆっくり</button>
+            <button onclick="setSpeed(260)" class="speed-btn px-2 py-1 rounded-lg text-xs font-extrabold" data-speed="260">🐇 ふつう</button>
+            <button onclick="setSpeed(90)" class="speed-btn px-2 py-1 rounded-lg text-xs font-extrabold" data-speed="90">⚡ はやい</button>
+          </div>
+        </div>
+
+        <!-- Live Variable Watch Dashboard -->
+        <div id="var-dashboard" class="grid grid-cols-5 gap-1.5">
+          <div id="vcard-ondo" class="bg-orange-50 border-2 border-orange-200 rounded-xl p-1.5 text-center">
+            <div class="text-[10px] font-extrabold text-orange-700">📦 おんど</div>
+            <div id="val-ondo" class="text-sm sm:text-base font-black text-orange-900">-5℃</div>
+          </div>
+          <div id="vcard-shitsudo" class="bg-sky-50 border-2 border-sky-200 rounded-xl p-1.5 text-center">
+            <div class="text-[10px] font-extrabold text-sky-700">📦 しつど</div>
+            <div id="val-shitsudo" class="text-sm sm:text-base font-black text-sky-900">80%</div>
+          </div>
+          <div id="vcard-straight" class="bg-amber-50 border-2 border-amber-200 rounded-xl p-1.5 text-center">
+            <div class="text-[10px] font-extrabold text-amber-700">📦 まっすぐ</div>
+            <div id="val-straight" class="text-sm sm:text-base font-black text-amber-900">3</div>
+          </div>
+          <div id="vcard-diag" class="bg-purple-50 border-2 border-purple-200 rounded-xl p-1.5 text-center">
+            <div class="text-[10px] font-extrabold text-purple-700">📦 ななめ</div>
+            <div id="val-diag" class="text-sm sm:text-base font-black text-purple-900">2</div>
+          </div>
+          <div id="vcard-cubes" class="bg-cyan-50 border-2 border-cyan-200 rounded-xl p-1.5 text-center">
+            <div class="text-[10px] font-extrabold text-cyan-700">🧊 キューブ</div>
+            <div id="val-cubes" class="text-sm sm:text-base font-black text-cyan-900">0こ</div>
+          </div>
+        </div>
+
+        <!-- Hakase (Professor) Mascot Hint Box -->
+        <div class="bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-300 rounded-2xl p-3 flex items-start gap-3 shadow-sm">
+          <div class="w-11 h-11 rounded-full bg-amber-400 border-2 border-white shadow flex items-center justify-center text-2xl shrink-0">
+            👨‍🔬
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-amber-950 leading-relaxed">
+            <span class="inline-block bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full mr-1">ハカセのヒント</span>
+            <span id="hakase-msg">こんにちは！まずは「▶ 再生」ボタンをおして、雪の結晶ロボットの動きを見てみよう！</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Lesson Content + Dual Code Viewer (7 cols on lg) -->
+      <section class="lg:col-span-7 bg-white/95 backdrop-blur-md border-2 border-sky-200 rounded-3xl shadow-xl p-4 flex flex-col gap-3">
+
+        <!-- Lesson-Specific Controls & Sub-tabs -->
+        <div id="lesson-controls-area"></div>
+
+        <!-- 3-Way Code View Toggle (hidden in Explorer-only sub-tab) -->
+        <div id="code-view-bar" class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-100 pb-2.5">
+          <div class="flex items-center gap-1.5 bg-sky-50 p-1 rounded-2xl border border-sky-200">
+            <button onclick="setCodeView('blocks')" id="cv-blocks" class="cv-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
+              🧩 <ruby>日本語<rt>にほんご</rt></ruby>ブロック
+            </button>
+            <button onclick="setCodeView('python')" id="cv-python" class="cv-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
+              🐍 Pythonコード
+            </button>
+            <button onclick="setCodeView('both')" id="cv-both" class="cv-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">
+              👀 ならべて<ruby>比較<rt>ひかく</rt></ruby>
+            </button>
+          </div>
+          <div id="block-count-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
+            ブロック数：--
+          </div>
+        </div>
+
+        <!-- Dual Code Display Area -->
+        <div id="code-display-area" class="grid grid-cols-1 gap-3">
+          <!-- Playgram Japanese Blocks Panel -->
+          <div id="panel-blocks" class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-3 max-h-[500px] overflow-y-auto">
+            <div id="blocks-container" class="flex flex-col items-start"></div>
+          </div>
+
+          <!-- Python Text Code Panel -->
+          <div id="panel-python" class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-3 max-h-[500px] overflow-y-auto text-slate-100 font-code text-xs sm:text-sm">
+            <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-700">
+              <span class="text-xs font-sans font-bold text-emerald-400">🐍 snow_crystal.py (Python)</span>
+              <button onclick="copyPythonCode()" class="text-[11px] font-sans font-bold px-2.5 py-0.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sky-200 transition">
+                📋 コピー
+              </button>
+            </div>
+            <div id="python-container" class="space-y-0.5 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Free Python Sandbox Panel (shown only in Sandbox tab) -->
+        <div id="sandbox-panel" class="hidden flex flex-col gap-3">
+          <!-- Presets & Click-to-Add Japanese Blocks -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+            <div class="text-xs font-black text-sky-900 mb-2">✨ お手本プリセット（クリックでよみこみ）</div>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <button onclick="loadSandboxPreset('beginner')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white hover:bg-sky-100 border border-sky-300 text-sky-900">🌟 初級ループ</button>
+              <button onclick="loadSandboxPreset('intermediate')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white hover:bg-sky-100 border border-sky-300 text-sky-900">🌡️ 中級(おんど・しつど)</button>
+              <button onclick="loadSandboxPreset('advanced')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white hover:bg-sky-100 border border-sky-300 text-sky-900">🎓 上級(関数def)</button>
+              <button onclick="loadSandboxPreset('big9')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900">❄️ 超ビッグ結晶(9×9)</button>
+              <button onclick="loadSandboxPreset('mix')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-purple-100 hover:bg-purple-200 border border-purple-300 text-purple-900">💧 氷と水のミックス</button>
+            </div>
+
+            <div class="text-xs font-black text-sky-900 mb-1.5">🧱 日本語ブロックをクリックしてPythonに追加！</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="appendPy('move_up(1)')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#3B9EFF] hover:brightness-110 active:scale-95">上に 1 だけ進む</button>
+              <button onclick="appendPy('move_down(1)')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#3B9EFF] hover:brightness-110 active:scale-95">下に 1 だけ進む</button>
+              <button onclick="appendPy('move_left(1)')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#3B9EFF] hover:brightness-110 active:scale-95">左に 1 だけ進む</button>
+              <button onclick="appendPy('move_right(1)')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#3B9EFF] hover:brightness-110 active:scale-95">右に 1 だけ進む</button>
+              <button onclick="appendPy('set_start()')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#3B9EFF] hover:brightness-110 active:scale-95">今の位置をスタート地点にする</button>
+              <button onclick="appendPy('go_start()')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#3B9EFF] hover:brightness-110 active:scale-95">スタート地点にもどる</button>
+              <button onclick="appendPy('make_ice()')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#9B51E0] hover:brightness-110 active:scale-95">キューブ（氷）を前に作る</button>
+              <button onclick="appendPy('make_water()')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#9B51E0] hover:brightness-110 active:scale-95">キューブ（水）を前に作る</button>
+              <button onclick="appendPy('for _ in range(3):\n    move_up(1)\n    make_ice()')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#FF9F1C] hover:brightness-110 active:scale-95">3 回くり返す</button>
+              <button onclick="appendPy('if ondo < 0:\n    make_ice()\nelse:\n    make_water()')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white bg-[#FF9F1C] hover:brightness-110 active:scale-95">もし おんど &lt; 0 なら</button>
+            </div>
+          </div>
+
+          <!-- Python Code Editor -->
+          <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-emerald-400">🐍 じゆうPythonエディタ（かきかえて「▶ 再生」をおそう！）</span>
+              <button onclick="runSandboxNow()" class="px-3 py-1 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-600 text-white shadow">
+                ▶ このPythonを実行！
+              </button>
+            </div>
+            <textarea id="py-editor" rows="13" spellcheck="false" class="w-full bg-slate-950 text-sky-100 font-code text-xs sm:text-sm p-3 rounded-xl border border-slate-700 focus:border-sky-400 outline-none leading-relaxed resize-y"></textarea>
+            <div id="py-error-box" class="hidden mt-2 p-2.5 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-200 text-xs font-bold"></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- QUIZ & CERTIFICATE SECTION (Tab 5) -->
+    <section id="quiz-section" class="hidden max-w-4xl mx-auto bg-white/95 backdrop-blur-md border-2 border-sky-200 rounded-3xl shadow-xl p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-sky-100">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-sky-900">
+            🏆 <ruby>雪<rt>ゆき</rt></ruby>の<ruby>結晶<rt>けっしょう</rt></ruby>ハカセ<ruby>認定<rt>にんてい</rt></ruby>テスト
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-sky-700">
+            全問せいかいして「雪の結晶ハカセ認定証」をゲットしよう！
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-sky-50 p-1 rounded-2xl border border-sky-200">
+          <button onclick="setQuizMode(7)" id="qmode-7" class="px-3 py-1.5 rounded-xl text-xs font-extrabold">上級テキスト 7問</button>
+          <button onclick="setQuizMode(10)" id="qmode-10" class="px-3 py-1.5 rounded-xl text-xs font-extrabold">ぜんぶ 10問</button>
+        </div>
+      </div>
+
+      <!-- Hakase Scientific Method Flow -->
+      <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl p-3 mb-5 shadow-md">
+        <div class="text-xs font-extrabold mb-1.5 opacity-95">👨‍🔬 ハカセのまとめ：科学者もプログラマーも使っている考え方！</div>
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-black">
+          <span class="bg-white/20 px-3 py-1 rounded-full">👀 <ruby>観察<rt>かんさつ</rt></ruby>する</span>
+          <span>➔</span>
+          <span class="bg-white/20 px-3 py-1 rounded-full">💡 <ruby>予想<rt>よそう</rt></ruby>する</span>
+          <span>➔</span>
+          <span class="bg-white/20 px-3 py-1 rounded-full">💻 プログラムで<ruby>再現<rt>さいげん</rt></ruby>する</span>
+          <span>➔</span>
+          <span class="bg-white/20 px-3 py-1 rounded-full">✅ <ruby>結果<rt>けっか</rt></ruby>を<ruby>確<rt>たし</rt></ruby>かめる</span>
+        </div>
+      </div>
+
+      <!-- Questions List -->
+      <div id="quiz-questions" class="space-y-4"></div>
+
+      <!-- Quiz Result & Certificate -->
+      <div id="quiz-result-area" class="mt-6 text-center">
+        <button onclick="gradeQuiz()" class="px-8 py-3.5 rounded-2xl font-black text-base sm:text-lg bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white shadow-lg active:scale-95 transition">
+          📝 こたえあわせをする！
+        </button>
+      </div>
+
+      <!-- Printable Certificate -->
+      <div id="certificate-wrapper" class="hidden mt-6">
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+          <input id="cert-name-input" type="text" placeholder="きみの なまえ をいれてね" oninput="updateCertName()" class="px-4 py-2 rounded-xl border-2 border-sky-300 font-extrabold text-sm text-sky-900 focus:border-sky-500 outline-none" />
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl font-extrabold text-sm bg-emerald-500 hover:bg-emerald-600 text-white shadow">
+            🖨️ 認定証をいんさつ・保存
+          </button>
+        </div>
+
+        <div id="certificate-card" class="bg-gradient-to-br from-sky-50 via-white to-amber-50 border-8 border-double border-amber-400 rounded-3xl p-6 sm:p-8 text-center shadow-xl relative overflow-hidden">
+          <div class="text-4xl mb-2">❄️🏆❄️</div>
+          <div class="text-xs font-extrabold tracking-widest text-amber-600 uppercase">Winter School 2026 Official Certificate</div>
+          <h3 class="text-2xl sm:text-3xl font-black text-sky-900 mt-1 mb-4">
+            <ruby>雪<rt>ゆき</rt></ruby>の<ruby>結晶<rt>けっしょう</rt></ruby>ハカセ <ruby>認定証<rt>にんていしょう</rt></ruby>
+          </h3>
+          <div class="text-lg sm:text-2xl font-black text-indigo-700 border-b-2 border-amber-300 inline-block px-8 pb-1 mb-4">
+            <span id="cert-name-display">雪の結晶研究員</span> どの
+          </div>
+          <p class="text-sm sm:text-base font-bold text-slate-700 max-w-lg mx-auto leading-relaxed mb-4">
+            あなたは「ウィンタースクール2026」で、くり返し・変数・条件分岐・関数をつかいこなし、雪の結晶ができるひみつをプログラムで再現したことを認定します！
+          </p>
+          <div id="cert-score-badge" class="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-amber-950 font-black text-sm shadow-sm">
+            スコア：-- / -- 問せいかい！
+          </div>
+          <div class="mt-5 text-xs font-bold text-slate-500">
+            雪の結晶研究所 ハカセ 👨‍🔬 ・ ウィンタースクール2026
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Stage Clear Modal -->
+  <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl animate-[cubePop_0.3s_ease-out]">
+      <div class="text-5xl mb-2">🎉❄️🎉</div>
+      <h3 class="text-2xl font-black text-amber-500 mb-1">Stage Clear!</h3>
+      <p id="clear-modal-msg" class="text-sm sm:text-base font-bold text-slate-700 mb-4">
+        みごと！雪の結晶が完成したよ！
+      </p>
+      <button onclick="closeClearModal()" class="px-6 py-2.5 rounded-2xl font-black bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md hover:brightness-110 active:scale-95 transition">
+        やったね！つぎへすすむ
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SOUND EFFECTS (Web Audio API - No External URLs)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'ice') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1046, now);
+          osc.frequency.exponentialRampToValueAtTime(1568, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'water') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.11);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'hop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'clear') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.16, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.3);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.3);
+          });
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound');
+      btn.textContent = soundEnabled ? '🔊 おと：ON' : '🔇 おと：OFF';
+      btn.className = soundEnabled
+        ? 'px-3.5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-300 transition active:scale-95'
+        : 'px-3.5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-200 hover:bg-slate-300 text-slate-700 border-2 border-slate-300 transition active:scale-95';
+    }
+
+    function toggleFurigana() {
+      document.body.classList.toggle('hide-furigana');
+      const isOff = document.body.classList.contains('hide-furigana');
+      document.getElementById('btn-furigana').textContent = isOff ? '🔤 ふりがな：OFF' : '🔤 ふりがな：ON';
+    }
+
+    // =========================================================================
+    // 2. FALLING SNOW BACKGROUND
+    // =========================================================================
+    function initSnowBg() {
+      const container = document.getElementById('snow-bg');
+      const glyphs = ['❄', '❅', '❆', '•'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'snowflake-bg';
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (10 + Math.random() * 14) + 'px';
+        el.style.animationDuration = (8 + Math.random() * 12) + 's';
+        el.style.animationDelay = (-Math.random() * 15) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    // =========================================================================
+    // 3. BLUEPRINT & GLOBAL APP STATE
+    // =========================================================================
+    // Exact textbook 1-17 blueprint on 7x7 grid (x: 0..6, y: 0..6 bottom-to-top)
+    const BLUEPRINT_MAP = {
+      '3,6': 1,
+      '0,5': 2, '3,5': 3, '6,5': 4,
+      '1,4': 7, '3,4': 6, '5,4': 5,
+      '2,3': 8, '3,3': 9, '4,3': 10,
+      '1,2': 13, '3,2': 12, '5,2': 11,
+      '0,1': 14, '3,1': 15, '6,1': 16,
+      '3,0': 17
+    };
+    const TARGET_17_KEYS = Object.keys(BLUEPRINT_MAP);
+
+    const state = {
+      lesson: 'beginner',          // beginner | intermediate | advanced | sandbox | quiz
+      beginnerSub: 'compare',      // explorer | compare | fillblank
+      beginnerProg: 'loop',        // seq | loop
+      codeView: 'both',            // blocks | python | both
+      showBlueprint: true,
+      gridSize: 7,
+      speed: 260,
+
+      // Explorer state
+      explorerCubes: new Set(),
+      symV: false,
+      symH: false,
+      explorerHint: true,
+
+      // Fill-in-the-blank answers
+      fillAnswers: {
+        downRepeat: '3',
+        upRepeat: '3',
+        diagLeftRepeat: '2',
+        diagRightDir: '右',
+        diagRightRepeat: '2'
+      },
+
+      // Intermediate Weather state
+      ondo: -5,
+      shitsudo: 80,
+      experiments: [
+        { predCube: 'ice', predSize: 'big', done: false, result: '' },
+        { predCube: 'water', predSize: 'big', done: false, result: '' },
+        { predCube: 'ice', predSize: 'small', done: false, result: '' }
+      ],
+      activeExpIdx: 0,
+
+      // Advanced state
+      advSub: 'tabs',              // spot | tabs
+      advLevel: 2,                 // 1 (make_block only) | 2 (nested functions)
+      advTab: 'main',              // main | make_block | up_branch | down_branch
+      spottedSet: new Set(),
+
+      // Simulator runtime
+      cubes: {},                   // "x,y": "ice" | "water"
+      robotX: 3,
+      robotY: 0,
+      startX: null,
+      startY: null,
+      steps: [],
+      stepIndex: 0,
+      isPlaying: false,
+      timer: null,
+      vars: { ondo: -5, shitsudo: 80, straight: 3, diag: 2 }
+    };
+
+    // =========================================================================
+    // 4. GRID RENDERING & ROBOT ANIMATION
+    // =========================================================================
+    function renderGrid() {
+      const gridEl = document.getElementById('snow-grid');
+      const N = state.gridSize;
+      gridEl.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
+      gridEl.style.gridTemplateRows = `repeat(${N}, minmax(0, 1fr))`;
+      gridEl.innerHTML = '';
+
+      const isExplorer = (state.lesson === 'beginner' && state.beginnerSub === 'explorer');
+
+      for (let row = 0; row < N; row++) {
+        const y = N - 1 - row;
+        for (let x = 0; x < N; x++) {
+          const key = `${x},${y}`;
+          const cell = document.createElement('div');
+          cell.className = 'relative rounded-lg border border-sky-200/80 bg-white/65 flex items-center justify-center transition';
+          cell.dataset.key = key;
+
+          const bpNum = (N === 7) ? BLUEPRINT_MAP[key] : null;
+
+          // Explorer mode: interactive painting
+          if (isExplorer) {
+            cell.classList.add('cursor-pointer', 'hover:bg-sky-100');
+            cell.onclick = () => toggleExplorerCell(key);
+            if (state.explorerHint && bpNum) {
+              cell.classList.add('bg-sky-100/70', 'border-sky-300');
+            }
+            if (state.explorerCubes.has(key)) {
+              const cube = document.createElement('div');
+              cube.className = 'w-[86%] h-[86%] rounded-lg cube-ice flex items-center justify-center text-xs font-black text-sky-950/75';
+              if (state.showBlueprint && bpNum) cube.textContent = bpNum;
+              cell.appendChild(cube);
+            } else if (state.showBlueprint && bpNum) {
+              cell.innerHTML = `<span class="text-xs font-black text-sky-400">${bpNum}</span>`;
+            }
+          } else {
+            // Normal simulator mode
+            const cubeType = state.cubes[key];
+            if (cubeType === 'ice') {
+              const cube = document.createElement('div');
+              cube.className = 'w-[88%] h-[88%] rounded-lg cube-ice flex items-center justify-center text-[11px] font-black text-sky-950/70';
+              if (state.showBlueprint && bpNum) cube.textContent = bpNum;
+              cell.appendChild(cube);
+            } else if (cubeType === 'water') {
+              const cube = document.createElement('div');
+              cube.className = 'w-[88%] h-[88%] rounded-lg cube-water flex items-center justify-center text-[11px] font-black text-white/90';
+              if (state.showBlueprint && bpNum) cube.textContent = bpNum;
+              cell.appendChild(cube);
+            } else if (state.showBlueprint && bpNum) {
+              cell.innerHTML = `<span class="text-[11px] font-black text-sky-400/85">${bpNum}</span>`;
+            }
+          }
+
+          gridEl.appendChild(cell);
+        }
+      }
+
+      // Symmetry lines visibility
+      document.getElementById('sym-line-v').classList.toggle('hidden', !(isExplorer && state.symV));
+      document.getElementById('sym-line-h').classList.toggle('hidden', !(isExplorer && state.symH));
+      document.getElementById('robot-sprite').classList.toggle('hidden', isExplorer);
+
+      updateRobotPosition(false);
+      updateStartFlag();
+      updateVarDashboard();
+    }
+
+    function cellToPercent(x, y) {
+      const N = state.gridSize;
+      const px = ((x + 0.5) / N) * 100;
+      const py = ((N - 1 - y + 0.5) / N) * 100;
+      return { px, py };
+    }
+
+    function updateRobotPosition(animateHop = true) {
+      const sprite = document.getElementById('robot-sprite');
+      const { px, py } = cellToPercent(state.robotX, state.robotY);
+      sprite.style.left = px + '%';
+      sprite.style.top = py + '%';
+      if (animateHop) {
+        sprite.classList.remove('robot-hop');
+        void sprite.offsetWidth;
+        sprite.classList.add('robot-hop');
+      }
+    }
+
+    function updateStartFlag() {
+      const flag = document.getElementById('start-flag');
+      if (state.startX === null || state.startY === null || (state.lesson === 'beginner' && state.beginnerSub === 'explorer')) {
+        flag.classList.add('hidden');
+        return;
+      }
+      const { px, py } = cellToPercent(state.startX, state.startY);
+      flag.style.left = px + '%';
+      flag.style.top = Math.max(6, py - 6) + '%';
+      flag.classList.remove('hidden');
+    }
+
+    function drawJumpTrail(x1, y1, x2, y2) {
+      const svg = document.getElementById('trail-svg');
+      const p1 = cellToPercent(x1, y1);
+      const p2 = cellToPercent(x2, y2);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p1.px);
+      line.setAttribute('y1', p1.py);
+      line.setAttribute('x2', p2.px);
+      line.setAttribute('y2', p2.py);
+      line.setAttribute('stroke', '#f43f5e');
+      line.setAttribute('stroke-width', '1.3');
+      line.setAttribute('stroke-dasharray', '2.5 2.5');
+      line.setAttribute('opacity', '0.85');
+      svg.appendChild(line);
+      setTimeout(() => line.remove(), 900);
+    }
+
+    function spawnSparkles(x, y, color) {
+      const layer = document.getElementById('sparkle-layer');
+      const { px, py } = cellToPercent(x, y);
+      for (let i = 0; i < 6; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'sparkle-dot';
+        dot.style.left = px + '%';
+        dot.style.top = py + '%';
+        dot.style.background = color;
+        const angle = (Math.PI * 2 / 6) * i;
+        const dist = 18 + Math.random() * 14;
+        dot.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        dot.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        layer.appendChild(dot);
+        setTimeout(() => dot.remove(), 600);
+      }
+    }
+
+    function updateVarDashboard(changedKey = null) {
+      const cubeCount = (state.lesson === 'beginner' && state.beginnerSub === 'explorer')
+        ? state.explorerCubes.size
+        : Object.keys(state.cubes).length;
+
+      document.getElementById('val-ondo').textContent = state.vars.ondo + '℃';
+      document.getElementById('val-shitsudo').textContent = state.vars.shitsudo + '%';
+      document.getElementById('val-straight').textContent = state.vars.straight;
+      document.getElementById('val-diag').textContent = state.vars.diag;
+      document.getElementById('val-cubes').textContent = cubeCount + 'こ';
+
+      if (changedKey) {
+        const el = document.getElementById('vcard-' + changedKey);
+        if (el) {
+          el.classList.remove('var-changed');
+          void el.offsetWidth;
+          el.classList.add('var-changed');
+        }
+      }
+    }
+
+    function setHakase(msg) {
+      document.getElementById('hakase-msg').innerHTML = msg;
+    }
+
+    function toggleBlueprint() {
+      state.showBlueprint = !state.showBlueprint;
+      document.getElementById('btn-blueprint').innerHTML = state.showBlueprint
+        ? '🔢 <ruby>設計図<rt>せっけいず</rt></ruby>：ON'
+        : '🔢 <ruby>設計図<rt>せっけいず</rt></ruby>：OFF';
+      renderGrid();
+    }
+
+    function setGridSize(n) {
+      state.gridSize = n;
+      document.querySelectorAll('.grid-size-btn').forEach(b => {
+        const active = Number(b.dataset.size) === n;
+        b.className = active
+          ? 'grid-size-btn px-2 py-0.5 rounded-lg text-xs font-extrabold bg-sky-500 text-white'
+          : 'grid-size-btn px-2 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-200';
+      });
+      eraserReset();
+    }
+
+    function setSpeed(ms) {
+      state.speed = ms;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        const active = Number(b.dataset.speed) === ms;
+        b.className = active
+          ? 'speed-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-sky-500 text-white shadow-sm'
+          : 'speed-btn px-2 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-sky-100';
+      });
+      if (state.isPlaying) {
+        clearInterval(state.timer);
+        state.timer = setInterval(executeNextStep, state.speed);
+      }
+    }
+
+    // =========================================================================
+    // 5. PROGRAM TRACE GENERATORS (Beginner, Intermediate, Advanced)
+    // =========================================================================
+    function createTraceContext(startX = 3, startY = 0) {
+      return {
+        x: startX,
+        y: startY,
+        sx: null,
+        sy: null,
+        vars: { ondo: state.ondo, shitsudo: state.shitsudo, straight: 0, diag: 0 },
+        steps: []
+      };
+    }
+
+    function pushStep(ctx, type, extra = {}) {
+      ctx.steps.push({
+        type,
+        x: ctx.x,
+        y: ctx.y,
+        startX: ctx.sx,
+        startY: ctx.sy,
+        vars: { ...ctx.vars },
+        ...extra
+      });
+    }
+
+    function moveStep(ctx, dx, dy, n, blockId, pyLine, activeTab = 'main') {
+      ctx.x = Math.max(0, Math.min(state.gridSize - 1, ctx.x + dx * n));
+      ctx.y = Math.max(0, Math.min(state.gridSize - 1, ctx.y + dy * n));
+      pushStep(ctx, 'move', { blockId, pyLine, activeTab });
+    }
+
+    function placeStep(ctx, cubeType, blockId, pyLine, activeTab = 'main') {
+      pushStep(ctx, 'place', { cubeType, blockId, pyLine, activeTab });
+    }
+
+    function setStartStep(ctx, blockId, pyLine, activeTab = 'main') {
+      ctx.sx = ctx.x;
+      ctx.sy = ctx.y;
+      pushStep(ctx, 'set_start', { blockId, pyLine, activeTab });
+    }
+
+    function goStartStep(ctx, blockId, pyLine, activeTab = 'main') {
+      const fromX = ctx.x, fromY = ctx.y;
+      if (ctx.sx !== null && ctx.sy !== null) {
+        ctx.x = ctx.sx;
+        ctx.y = ctx.sy;
+      }
+      pushStep(ctx, 'go_start', { fromX, fromY, blockId, pyLine, activeTab });
+    }
+
+    // --- Beginner Sequential (Step 4: 1 -> 17) ---
+    function buildBeginnerSeqTrace() {
+      const ctx = createTraceContext(3, 0);
+      const seqMoves = [
+        [0, 1, 6],   // 1 (3,6)
+        [-1, 0, 3], [0, -1, 1], // 2 (0,5)
+        [1, 0, 3],   // 3 (3,5)
+        [1, 0, 3],   // 4 (6,5)
+        [0, -1, 1], [-1, 0, 1], // 5 (5,4)
+        [-1, 0, 2],  // 6 (3,4)
+        [-1, 0, 2],  // 7 (1,4)
+        [0, -1, 1], [1, 0, 1],  // 8 (2,3)
+        [1, 0, 1],   // 9 (3,3)
+        [1, 0, 1],   // 10 (4,3)
+        [1, 0, 1], [0, -1, 1],  // 11 (5,2)
+        [-1, 0, 2],  // 12 (3,2)
+        [-1, 0, 2],  // 13 (1,2)
+        [-1, 0, 1], [0, -1, 1], // 14 (0,1)
+        [1, 0, 3],   // 15 (3,1)
+        [1, 0, 3],   // 16 (6,1)
+        [0, -1, 1], [-1, 0, 3]  // 17 (3,0)
+      ];
+      // Group into 17 placements matching textbook Page 7
+      const groups = [
+        [[0,1,6]],
+        [[-1,0,3],[0,-1,1]],
+        [[1,0,3]],
+        [[1,0,3]],
+        [[0,-1,1],[-1,0,1]],
+        [[-1,0,2]],
+        [[-1,0,2]],
+        [[0,-1,1],[1,0,1]],
+        [[1,0,1]],
+        [[1,0,1]],
+        [[1,0,1],[0,-1,1]],
+        [[-1,0,2]],
+        [[-1,0,2]],
+        [[-1,0,1],[0,-1,1]],
+        [[1,0,3]],
+        [[1,0,3]],
+        [[0,-1,1],[-1,0,3]]
+      ];
+      let line = 2;
+      groups.forEach((g, idx) => {
+        g.forEach((m, mi) => {
+          moveStep(ctx, m[0], m[1], m[2], `seq-m-${idx}-${mi}`, line++);
+        });
+        placeStep(ctx, 'ice', `seq-p-${idx}`, line++);
+      });
+      return ctx.steps;
+    }
+
+    // --- Beginner Loop (Step 7) & Fill-in-the-Blank ---
+    function buildBeginnerLoopTrace(useFill = false) {
+      const ctx = createTraceContext(3, 0);
+      const downRep = useFill ? Number(state.fillAnswers.downRepeat) : 3;
+      const upRep = useFill ? Number(state.fillAnswers.upRepeat) : 3;
+      const diagLRep = useFill ? Number(state.fillAnswers.diagLeftRepeat) : 2;
+      const diagRDir = useFill ? state.fillAnswers.diagRightDir : '右';
+      const diagRRep = useFill ? Number(state.fillAnswers.diagRightRepeat) : 2;
+      const rDx = diagRDir === '右' ? 1 : (diagRDir === '左' ? -1 : 0);
+
+      // 17 -> 15 -> 12 -> 9
+      for (let i = 0; i < downRep; i++) {
+        placeStep(ctx, 'ice', 'bl-1', 3);
+        moveStep(ctx, 0, 1, 1, 'bl-2', 4);
+      }
+      setStartStep(ctx, 'bl-3', 6);
+      placeStep(ctx, 'ice', 'bl-4', 7);
+
+      // 9 -> 6 -> 3 -> 1
+      for (let i = 0; i < upRep; i++) {
+        moveStep(ctx, 0, 1, 1, 'bl-5', 10);
+        placeStep(ctx, 'ice', 'bl-6', 11);
+      }
+      goStartStep(ctx, 'bl-7', 12);
+
+      // Move to 8
+      moveStep(ctx, -1, 0, 1, 'bl-8', 15);
+      placeStep(ctx, 'ice', 'bl-9', 16);
+      setStartStep(ctx, 'bl-10', 17);
+
+      // Left-Up (7 -> 2)
+      for (let i = 0; i < diagLRep; i++) {
+        moveStep(ctx, -1, 0, 1, 'bl-11', 20);
+        moveStep(ctx, 0, 1, 1, 'bl-12', 21);
+        placeStep(ctx, 'ice', 'bl-13', 22);
+      }
+      goStartStep(ctx, 'bl-14', 23);
+
+      // Left-Down (13 -> 14)
+      for (let i = 0; i < diagLRep; i++) {
+        moveStep(ctx, -1, 0, 1, 'bl-15', 26);
+        moveStep(ctx, 0, -1, 1, 'bl-16', 27);
+        placeStep(ctx, 'ice', 'bl-17', 28);
+      }
+      goStartStep(ctx, 'bl-18', 29);
+
+      // Move to 10
+      moveStep(ctx, 1, 0, 2, 'bl-19', 32);
+      placeStep(ctx, 'ice', 'bl-20', 33);
+      setStartStep(ctx, 'bl-21', 34);
+
+      // Right-Up (5 -> 4)
+      for (let i = 0; i < diagRRep; i++) {
+        moveStep(ctx, rDx, 0, 1, 'bl-22', 37);
+        moveStep(ctx, 0, 1, 1, 'bl-23', 38);
+        placeStep(ctx, 'ice', 'bl-24', 39);
+      }
+      goStartStep(ctx, 'bl-25', 40);
+
+      // Right-Down (11 -> 16)
+      for (let i = 0; i < diagRRep; i++) {
+        moveStep(ctx, rDx, 0, 1, 'bl-26', 43);
+        moveStep(ctx, 0, -1, 1, 'bl-27', 44);
+        placeStep(ctx, 'ice', 'bl-28', 45);
+      }
+      return ctx.steps;
+    }
+
+    // --- Intermediate & Advanced Trace ---
+    function buildWeatherTrace(mode = 'intermediate') {
+      const ctx = createTraceContext(3, 0);
+      ctx.vars.ondo = state.ondo;
+      ctx.vars.shitsudo = state.shitsudo;
+      ctx.vars.straight = 0;
+      ctx.vars.diag = 0;
+
+      const isAdv1 = (mode === 'adv1');
+      const isAdv2 = (mode === 'adv2');
+
+      pushStep(ctx, 'var', { varKey: 'ondo', blockId: 'w-v1', pyLine: 2, activeTab: 'main' });
+      pushStep(ctx, 'var', { varKey: 'shitsudo', blockId: 'w-v2', pyLine: 3, activeTab: 'main' });
+
+      if (ctx.vars.shitsudo > 70) {
+        ctx.vars.straight = 3;
+        ctx.vars.diag = 2;
+        pushStep(ctx, 'var', { varKey: 'straight', blockId: 'w-if-s1', pyLine: 7, activeTab: 'main' });
+        pushStep(ctx, 'var', { varKey: 'diag', blockId: 'w-if-d1', pyLine: 8, activeTab: 'main' });
+      } else {
+        ctx.vars.straight = 2;
+        ctx.vars.diag = 1;
+        pushStep(ctx, 'var', { varKey: 'straight', blockId: 'w-if-s2', pyLine: 10, activeTab: 'main' });
+        pushStep(ctx, 'var', { varKey: 'diag', blockId: 'w-if-d2', pyLine: 11, activeTab: 'main' });
+      }
+
+      const makeBlock = (callBlockId, callPyLine, callTab = 'main') => {
+        const cubeType = ctx.vars.ondo < 0 ? 'ice' : 'water';
+        if (isAdv1 || isAdv2) {
+          pushStep(ctx, 'noop', { blockId: callBlockId, pyLine: callPyLine, activeTab: callTab });
+          placeStep(ctx, cubeType, cubeType === 'ice' ? 'fn-mb-ice' : 'fn-mb-water', cubeType === 'ice' ? 4 : 6, 'make_block');
+        } else {
+          placeStep(ctx, cubeType, callBlockId, callPyLine, 'main');
+        }
+      };
+
+      // Move to center 9 (3,3)
+      moveStep(ctx, 0, 1, 3, 'w-up3', isAdv2 ? 14 : (isAdv1 ? 14 : 14), 'main');
+      setStartStep(ctx, 'w-set9', isAdv2 ? 15 : 15, 'main');
+      makeBlock('w-p9', isAdv2 ? 16 : 16, 'main');
+
+      // Straight Up
+      if (isAdv2) {
+        pushStep(ctx, 'noop', { blockId: 'w-call-up', pyLine: 17, activeTab: 'main' });
+        for (let i = 0; i < ctx.vars.straight; i++) {
+          moveStep(ctx, 0, 1, 1, 'fn-up-m', 10, 'up_branch');
+          makeBlock('fn-up-b', 11, 'up_branch');
+        }
+        goStartStep(ctx, 'fn-up-g', 12, 'up_branch');
+      } else {
+        for (let i = 0; i < ctx.vars.straight; i++) {
+          moveStep(ctx, 0, 1, 1, 'w-up-m', 20, 'main');
+          makeBlock('w-up-p', 21, 'main');
+        }
+        goStartStep(ctx, 'w-up-g', 22, 'main');
+      }
+
+      // Straight Down
+      if (isAdv2) {
+        pushStep(ctx, 'noop', { blockId: 'w-call-down', pyLine: 18, activeTab: 'main' });
+        for (let i = 0; i < ctx.vars.straight; i++) {
+          moveStep(ctx, 0, -1, 1, 'fn-dn-m', 16, 'down_branch');
+          makeBlock('fn-dn-b', 17, 'down_branch');
+        }
+        goStartStep(ctx, 'fn-dn-g', 18, 'down_branch');
+      } else {
+        for (let i = 0; i < ctx.vars.straight; i++) {
+          moveStep(ctx, 0, -1, 1, 'w-dn-m', 25, 'main');
+          makeBlock('w-dn-p', 26, 'main');
+        }
+        goStartStep(ctx, 'w-dn-g', 27, 'main');
+      }
+
+      // Left side (8)
+      moveStep(ctx, -1, 0, 1, 'w-l1', isAdv2 ? 21 : 30, 'main');
+      setStartStep(ctx, 'w-set8', isAdv2 ? 22 : 31, 'main');
+      makeBlock('w-p8', isAdv2 ? 23 : 32, 'main');
+
+      for (let i = 0; i < ctx.vars.diag; i++) {
+        moveStep(ctx, -1, 0, 1, 'w-lu-1', isAdv2 ? 25 : 35, 'main');
+        moveStep(ctx, 0, 1, 1, 'w-lu-2', isAdv2 ? 26 : 36, 'main');
+        makeBlock('w-lu-p', isAdv2 ? 27 : 37, 'main');
+      }
+      goStartStep(ctx, 'w-lu-g', isAdv2 ? 28 : 38, 'main');
+
+      for (let i = 0; i < ctx.vars.diag; i++) {
+        moveStep(ctx, -1, 0, 1, 'w-ld-1', isAdv2 ? 30 : 41, 'main');
+        moveStep(ctx, 0, -1, 1, 'w-ld-2', isAdv2 ? 31 : 42, 'main');
+        makeBlock('w-ld-p', isAdv2 ? 32 : 43, 'main');
+      }
+      goStartStep(ctx, 'w-ld-g', isAdv2 ? 33 : 44, 'main');
+
+      // Right side (10)
+      moveStep(ctx, 1, 0, 2, 'w-r2', isAdv2 ? 36 : 47, 'main');
+      setStartStep(ctx, 'w-set10', isAdv2 ? 37 : 48, 'main');
+      makeBlock('w-p10', isAdv2 ? 38 : 49, 'main');
+
+      for (let i = 0; i < ctx.vars.diag; i++) {
+        moveStep(ctx, 1, 0, 1, 'w-ru-1', isAdv2 ? 40 : 52, 'main');
+        moveStep(ctx, 0, 1, 1, 'w-ru-2', isAdv2 ? 41 : 53, 'main');
+        makeBlock('w-ru-p', isAdv2 ? 42 : 54, 'main');
+      }
+      goStartStep(ctx, 'w-ru-g', isAdv2 ? 43 : 55, 'main');
+
+      for (let i = 0; i < ctx.vars.diag; i++) {
+        moveStep(ctx, 1, 0, 1, 'w-rd-1', isAdv2 ? 45 : 58, 'main');
+        moveStep(ctx, 0, -1, 1, 'w-rd-2', isAdv2 ? 46 : 59, 'main');
+        makeBlock('w-rd-p', isAdv2 ? 47 : 60, 'main');
+      }
+      goStartStep(ctx, 'w-rd-g', isAdv2 ? 48 : 61, 'main');
+
+      return ctx.steps;
+    }
+
+    // =========================================================================
+    // 6. SAFE KID-FRIENDLY PYTHON MINI-INTERPRETER (for Tab 4 Sandbox)
+    // =========================================================================
+    function compilePythonSandbox(code) {
+      const rawLines = code.split('\n');
+      const lines = [];
+      for (let i = 0; i < rawLines.length; i++) {
+        const raw = rawLines[i];
+        const stripped = raw.replace(/#.*$/, '').trimEnd();
+        if (!stripped.trim()) continue;
+        const indent = stripped.match(/^ */)[0].length;
+        lines.push({ lineNo: i + 1, indent, text: stripped.trim() });
+      }
+
+      const spawnX = Math.floor(state.gridSize / 2);
+      const ctx = createTraceContext(spawnX, 0);
+      const env = { ondo: -5, shitsudo: 80, massugu: 3, naname: 2 };
+      const funcs = {};
+      let stepCount = 0;
+      const MAX_STEPS = 500;
+
+      function evalExpr(expr, lineNo) {
+        const e = expr.trim();
+        // Comparison operators
+        const cmpMatch = e.match(/^(.+?)\s*(<=|>=|==|!=|<|>)\s*(.+)$/);
+        if (cmpMatch) {
+          const left = evalExpr(cmpMatch[1], lineNo);
+          const right = evalExpr(cmpMatch[3], lineNo);
+          switch (cmpMatch[2]) {
+            case '<': return left < right;
+            case '>': return left > right;
+            case '<=': return left <= right;
+            case '>=': return left >= right;
+            case '==': return left == right;
+            case '!=': return left != right;
+          }
+        }
+        // Simple +/- arithmetic
+        const addMatch = e.match(/^(.+?)\s*([+-])\s*(.+)$/);
+        if (addMatch && addMatch[1].trim() !== '') {
+          const l = evalExpr(addMatch[1], lineNo);
+          const r = evalExpr(addMatch[3], lineNo);
+          return addMatch[2] === '+' ? l + r : l - r;
+        }
+        if (/^-?\d+(\.\d+)?$/.test(e)) return Number(e);
+        if (e in env) return env[e];
+        throw new Error(`${lineNo}行目：「${e}」という変数が見つからないよ！つづりをチェックしよう。`);
+      }
+
+      function collectBlock(startIdx, parentIndent) {
+        const block = [];
+        let i = startIdx;
+        while (i < lines.length && lines[i].indent > parentIndent) {
+          block.push(lines[i]);
+          i++;
+        }
+        return { block, nextIdx: i };
+      }
+
+      function execBlock(blockLines) {
+        let i = 0;
+        while (i < blockLines.length) {
+          if (++stepCount > MAX_STEPS) {
+            throw new Error('くり返しが多すぎるよ！（500ステップまで）数字を小さくしてみよう。');
+          }
+          const { lineNo, indent, text } = blockLines[i];
+
+          // def func():
+          const defMatch = text.match(/^def\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(\s*\)\s*:$/);
+          if (defMatch) {
+            const { block, nextIdx } = collectBlock(i + 1, indent);
+            funcs[defMatch[1]] = block;
+            i = nextIdx;
+            continue;
+          }
+
+          // for _ in range(n):
+          const forMatch = text.match(/^for\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+in\s+range\((.+)\)\s*:$/);
+          if (forMatch) {
+            const count = Math.floor(evalExpr(forMatch[2], lineNo));
+            const { block, nextIdx } = collectBlock(i + 1, indent);
+            for (let k = 0; k < count; k++) {
+              env[forMatch[1]] = k;
+              execBlock(block);
+            }
+            i = nextIdx;
+            continue;
+          }
+
+          // if cond: ... else:
+          const ifMatch = text.match(/^if\s+(.+)\s*:$/);
+          if (ifMatch) {
+            const cond = Boolean(evalExpr(ifMatch[1], lineNo));
+            const { block: thenBlock, nextIdx } = collectBlock(i + 1, indent);
+            let elseBlock = [];
+            let afterIdx = nextIdx;
+            if (nextIdx < blockLines.length && blockLines[nextIdx].indent === indent && blockLines[nextIdx].text === 'else:') {
+              const res = collectBlock(nextIdx + 1, indent);
+              elseBlock = res.block;
+              afterIdx = res.nextIdx;
+            }
+            if (cond) execBlock(thenBlock);
+            else execBlock(elseBlock);
+            i = afterIdx;
+            continue;
+          }
+
+          // Assignment: var = expr
+          const assignMatch = text.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+          if (assignMatch && !text.includes('==')) {
+            const varName = assignMatch[1];
+            const val = evalExpr(assignMatch[2], lineNo);
+            env[varName] = val;
+            if (varName === 'ondo') ctx.vars.ondo = val;
+            if (varName === 'shitsudo') ctx.vars.shitsudo = val;
+            if (varName === 'massugu' || varName === 'straight') ctx.vars.straight = val;
+            if (varName === 'naname' || varName === 'diag') ctx.vars.diag = val;
+            pushStep(ctx, 'var', { pyLine: lineNo });
+            i++;
+            continue;
+          }
+
+          // Function / Command call: name(arg?)
+          const callMatch = text.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*\((.*)\)$/);
+          if (callMatch) {
+            const fn = callMatch[1];
+            const argStr = callMatch[2].trim();
+            const arg = argStr ? evalExpr(argStr, lineNo) : 1;
+
+            if (fn === 'move_up') moveStep(ctx, 0, 1, arg, null, lineNo);
+            else if (fn === 'move_down') moveStep(ctx, 0, -1, arg, null, lineNo);
+            else if (fn === 'move_left') moveStep(ctx, -1, 0, arg, null, lineNo);
+            else if (fn === 'move_right') moveStep(ctx, 1, 0, arg, null, lineNo);
+            else if (fn === 'set_start') setStartStep(ctx, null, lineNo);
+            else if (fn === 'go_start') goStartStep(ctx, null, lineNo);
+            else if (fn === 'make_ice') placeStep(ctx, 'ice', null, lineNo);
+            else if (fn === 'make_water') placeStep(ctx, 'water', null, lineNo);
+            else if (fn in funcs) execBlock(funcs[fn]);
+            else throw new Error(`${lineNo}行目：「${fn}()」という命令は知らないよ！ move_up(1) や make_ice() を使ってみよう。`);
+            i++;
+            continue;
+          }
+
+          throw new Error(`${lineNo}行目：「${text}」の書き方を確認してね！（コロン「:」やカッコ「()」がぬけてないかな？）`);
+        }
+      }
+
+      execBlock(lines);
+      return ctx.steps;
+    }
+
+    // =========================================================================
+    // 7. PLAYBACK ENGINE (Play, Step, Eraser Reset, Live Highlighting)
+    // =========================================================================
+    function prepareCurrentSteps() {
+      if (state.lesson === 'beginner') {
+        if (state.beginnerSub === 'compare') {
+          return state.beginnerProg === 'seq' ? buildBeginnerSeqTrace() : buildBeginnerLoopTrace(false);
+        } else if (state.beginnerSub === 'fillblank') {
+          return buildBeginnerLoopTrace(true);
+        }
+        return [];
+      }
+      if (state.lesson === 'intermediate') {
+        return buildWeatherTrace('intermediate');
+      }
+      if (state.lesson === 'advanced') {
+        return buildWeatherTrace(state.advLevel === 1 ? 'adv1' : 'adv2');
+      }
+      if (state.lesson === 'sandbox') {
+        const errBox = document.getElementById('py-error-box');
+        try {
+          const steps = compilePythonSandbox(document.getElementById('py-editor').value);
+          errBox.classList.add('hidden');
+          return steps;
+        } catch (err) {
+          errBox.textContent = '⚠️ ' + err.message;
+          errBox.classList.remove('hidden');
+          playSound('error');
+          return null;
+        }
+      }
+      return [];
+    }
+
+    function eraserReset() {
+      stopPlaying();
+      state.cubes = {};
+      state.robotX = Math.floor(state.gridSize / 2);
+      state.robotY = 0;
+      state.startX = null;
+      state.startY = null;
+      state.stepIndex = 0;
+      state.steps = [];
+      state.vars = {
+        ondo: state.ondo,
+        shitsudo: state.shitsudo,
+        straight: state.shitsudo > 70 ? 3 : 2,
+        diag: state.shitsudo > 70 ? 2 : 1
+      };
+      clearHighlights();
+      renderGrid();
+    }
+
+    function stopPlaying() {
+      state.isPlaying = false;
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+      document.getElementById('btn-play').innerHTML = '▶ <ruby>再生<rt>さいせい</rt></ruby>';
+    }
+
+    function togglePlay() {
+      if (state.lesson === 'beginner' && state.beginnerSub === 'explorer') {
+        setHakase('観察モードでは、マス目をタップして雪の結晶をぬってみよう！「じゅんばん vs くり返し」タブでロボットを動かせるよ！');
+        return;
+      }
+      if (state.isPlaying) {
+        stopPlaying();
+        return;
+      }
+      if (state.stepIndex === 0 || state.stepIndex >= state.steps.length) {
+        eraserReset();
+        const compiled = prepareCurrentSteps();
+        if (!compiled || compiled.length === 0) return;
+        state.steps = compiled;
+      }
+      state.isPlaying = true;
+      document.getElementById('btn-play').innerHTML = '⏸ いちじ<ruby>停止<rt>ていし</rt></ruby>';
+      executeNextStep();
+      state.timer = setInterval(executeNextStep, state.speed);
+    }
+
+    function stepOnce() {
+      if (state.lesson === 'beginner' && state.beginnerSub === 'explorer') return;
+      stopPlaying();
+      if (state.stepIndex === 0 || state.stepIndex >= state.steps.length) {
+        eraserReset();
+        const compiled = prepareCurrentSteps();
+        if (!compiled || compiled.length === 0) return;
+        state.steps = compiled;
+      }
+      executeNextStep();
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll('.active-block').forEach(el => el.classList.remove('active-block'));
+      document.querySelectorAll('.active-py-line').forEach(el => el.classList.remove('active-py-line'));
+    }
+
+    function executeNextStep() {
+      if (state.stepIndex >= state.steps.length) {
+        stopPlaying();
+        onProgramFinished();
+        return;
+      }
+      const step = state.steps[state.stepIndex++];
+      state.robotX = step.x;
+      state.robotY = step.y;
+      state.startX = step.startX;
+      state.startY = step.startY;
+      state.vars = { ...step.vars };
+
+      // Switch Advanced tab automatically during execution
+      if (state.lesson === 'advanced' && state.advSub === 'tabs' && step.activeTab && step.activeTab !== state.advTab) {
+        state.advTab = step.activeTab;
+        renderCodePanels();
+      }
+
+      if (step.type === 'move') {
+        playSound('hop');
+        updateRobotPosition(true);
+      } else if (step.type === 'place') {
+        state.cubes[`${step.x},${step.y}`] = step.cubeType;
+        playSound(step.cubeType === 'ice' ? 'ice' : 'water');
+        renderGrid();
+        spawnSparkles(step.x, step.y, step.cubeType === 'ice' ? '#7dd3fc' : '#2563eb');
+      } else if (step.type === 'set_start') {
+        updateStartFlag();
+        spawnSparkles(step.x, step.y, '#f43f5e');
+      } else if (step.type === 'go_start') {
+        drawJumpTrail(step.fromX, step.fromY, step.x, step.y);
+        playSound('hop');
+        updateRobotPosition(true);
+      } else if (step.type === 'var') {
+        updateVarDashboard(step.varKey);
+      }
+
+      updateVarDashboard(step.type === 'place' ? 'cubes' : null);
+
+      // Highlight matching Japanese block & Python line
+      clearHighlights();
+      if (step.blockId) {
+        const bEl = document.querySelector(`[data-block-id="${step.blockId}"]`);
+        if (bEl) {
+          bEl.classList.add('active-block');
+          bEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+      if (step.pyLine) {
+        const pEl = document.querySelector(`[data-py-line="${step.pyLine}"]`);
+        if (pEl) {
+          pEl.classList.add('active-py-line');
+          pEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function onProgramFinished() {
+      const placedKeys = Object.keys(state.cubes);
+      if (state.lesson === 'beginner' && state.beginnerSub === 'fillblank') {
+        const isExact = placedKeys.length === 17 && TARGET_17_KEYS.every(k => state.cubes[k] === 'ice');
+        if (isExact) {
+          playSound('clear');
+          showClearModal('あなうめチャレンジ大せいこう！17この氷キューブで完璧な雪の結晶ができたよ！');
+        } else {
+          playSound('error');
+          setHakase(`おしい！いま ${placedKeys.length} このキューブが置かれたよ。くり返す回数や向きをもういちどチェックしてみよう！`);
+        }
+        return;
+      }
+
+      if (state.lesson === 'intermediate') {
+        const exp = state.experiments[state.activeExpIdx];
+        const actualCube = state.ondo < 0 ? 'ice' : 'water';
+        const actualSize = state.shitsudo > 70 ? 'big' : 'small';
+        const match = (exp.predCube === actualCube && exp.predSize === actualSize);
+        exp.done = true;
+        exp.result = match
+          ? `✅ 予想どおり！（${actualCube === 'ice' ? '氷' : '水'}・${actualSize === 'big' ? '大きい17こ' : '小さい11こ'}）`
+          : `💡 実験結果：${actualCube === 'ice' ? '氷' : '水'}キューブ・${actualSize === 'big' ? '大きい17こ' : '小さい11こ'}になったよ！`;
+        renderLessonControls();
+        playSound('clear');
+        setHakase(`実験かんりょう！温度 ${state.ondo}℃・湿度 ${state.shitsudo}% では、${actualSize === 'big' ? '大きな' : '小さな'}${actualCube === 'ice' ? '氷' : '水'}キューブの結晶ができたね！`);
+        return;
+      }
+
+      playSound('clear');
+      setHakase(`かんせい！全部で ${placedKeys.length} このキューブで雪の結晶ができたよ！`);
+    }
+
+    function showClearModal(msg) {
+      document.getElementById('clear-modal-msg').textContent = msg;
+      document.getElementById('clear-modal').classList.remove('hidden');
+    }
+    function closeClearModal() {
+      document.getElementById('clear-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. CODE VIEW RENDERING (Original Japanese Playgram Blocks + Python)
+    // =========================================================================
+    function setCodeView(v) {
+      state.codeView = v;
+      ['blocks', 'python', 'both'].forEach(id => {
+        const btn = document.getElementById('cv-' + id);
+        btn.className = (v === id)
+          ? 'cv-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-500 text-white shadow-sm'
+          : 'cv-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-sky-900 hover:bg-sky-100';
+      });
+      const area = document.getElementById('code-display-area');
+      const pb = document.getElementById('panel-blocks');
+      const pp = document.getElementById('panel-python');
+      if (v === 'blocks') {
+        area.className = 'grid grid-cols-1 gap-3';
+        pb.classList.remove('hidden');
+        pp.classList.add('hidden');
+      } else if (v === 'python') {
+        area.className = 'grid grid-cols-1 gap-3';
+        pb.classList.add('hidden');
+        pp.classList.remove('hidden');
+      } else {
+        area.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+        pb.classList.remove('hidden');
+        pp.classList.remove('hidden');
+      }
+    }
+
+    function renderPythonLines(lines) {
+      const container = document.getElementById('python-container');
+      container.innerHTML = lines.map((line, idx) => {
+        const ln = idx + 1;
+        const colored = line
+          .replace(/(#.*)$/g, '<span class="text-slate-400 italic">$1</span>')
+          .replace(/\b(def|for|in|range|if|else)\b/g, '<span class="text-pink-400 font-bold">$1</span>')
+          .replace(/\b(move_up|move_down|move_left|move_right|set_start|go_start|make_ice|make_water|make_block|up_branch|down_branch)\b/g, '<span class="text-sky-300">$1</span>')
+          .replace(/\b(ondo|shitsudo|massugu|naname)\b/g, '<span class="text-amber-300">$1</span>');
+        return `<div data-py-line="${ln}" class="px-2 py-0.5 rounded border-l-4 border-transparent flex gap-2">
+          <span class="text-slate-500 select-none w-5 text-right shrink-0">${ln}</span>
+          <span class="whitespace-pre">${colored}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function copyPythonCode() {
+      const text = Array.from(document.querySelectorAll('#python-container [data-py-line] span:last-child'))
+        .map(s => s.textContent).join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      setHakase('Pythonコードをコピーしたよ！自由Python道場にはりつけて改造してみてね！');
+    }
+
+    // Helper HTML generators for authentic Playgram Japanese Blocks
+    const B = {
+      hat: (t) => `<div class="pg-block pg-hat">${t}</div>`,
+      fhat: (t) => `<div class="pg-block pg-func-hat">📜 ${t}</div>`,
+      move: (dir, num, id='') => `<div ${id ? `data-block-id="${id}"` : ''} class="pg-block pg-motion">${dir}に <span class="pg-num">${num}</span> だけ進む</div>`,
+      setStart: (id='') => `<div ${id ? `data-block-id="${id}"` : ''} class="pg-block pg-motion">今の位置をスタート地点にする</div>`,
+      goStart: (id='') => `<div ${id ? `data-block-id="${id}"` : ''} class="pg-block pg-motion">スタート地点にもどる</div>`,
+      ice: (id='') => `<div ${id ? `data-block-id="${id}"` : ''} class="pg-block pg-action">キューブ（氷）を前に作る</div>`,
+      water: (id='') => `<div ${id ? `data-block-id="${id}"` : ''} class="pg-block pg-action">キューブ（水）を前に作る</div>`,
+      setVar: (name, val, id='') => `<div ${id ? `data-block-id="${id}"` : ''} class="pg-block pg-var"><span class="pg-var-pill">📦 ${name}</span> を <span class="pg-num">${val}</span> にする</div>`,
+      callFn: (name, id='') => `<div ${id ? `data-block-id="${id}"` : ''} class="pg-block pg-func">📜 ${name}</div>`,
+      repeat: (countHtml, bodyHtml) => `
+        <div class="pg-c-wrap">
+          <div class="pg-c-head">${countHtml} 回くり返す</div>
+          <div class="pg-c-body">${bodyHtml}</div>
+          <div class="pg-c-foot"></div>
+        </div>`,
+      ifElse: (condHtml, thenHtml, elseHtml, extraClass='', extraAttr='') => `
+        <div class="pg-c-wrap ${extraClass}" ${extraAttr}>
+          <div class="pg-c-head">もし <span class="pg-op-pill">${condHtml}</span> なら</div>
+          <div class="pg-c-body">${thenHtml}</div>
+          <div class="pg-c-else">そうでなければ</div>
+          <div class="pg-c-body">${elseHtml}</div>
+          <div class="pg-c-foot"></div>
+        </div>`
+    };
+
+    function renderCodePanels() {
+      const blocksEl = document.getElementById('blocks-container');
+      const badge = document.getElementById('block-count-badge');
+
+      // 1. BEGINNER SEQUENTIAL
+      if (state.lesson === 'beginner' && state.beginnerSub === 'compare' && state.beginnerProg === 'seq') {
+        badge.textContent = 'ブロック数：42こ（ちょっと長いね！）';
+        const items = [
+          ['上', 6, 'seq-m-0-0'], 'ice:seq-p-0',
+          ['左', 3, 'seq-m-1-0'], ['下', 1, 'seq-m-1-1'], 'ice:seq-p-1',
+          ['右', 3, 'seq-m-2-0'], 'ice:seq-p-2',
+          ['右', 3, 'seq-m-3-0'], 'ice:seq-p-3',
+          ['下', 1, 'seq-m-4-0'], ['左', 1, 'seq-m-4-1'], 'ice:seq-p-4',
+          ['左', 2, 'seq-m-5-0'], 'ice:seq-p-5',
+          ['左', 2, 'seq-m-6-0'], 'ice:seq-p-6',
+          ['下', 1, 'seq-m-7-0'], ['右', 1, 'seq-m-7-1'], 'ice:seq-p-7',
+          ['右', 1, 'seq-m-8-0'], 'ice:seq-p-8',
+          ['右', 1, 'seq-m-9-0'], 'ice:seq-p-9',
+          ['右', 1, 'seq-m-10-0'], ['下', 1, 'seq-m-10-1'], 'ice:seq-p-10',
+          ['左', 2, 'seq-m-11-0'], 'ice:seq-p-11',
+          ['左', 2, 'seq-m-12-0'], 'ice:seq-p-12',
+          ['左', 1, 'seq-m-13-0'], ['下', 1, 'seq-m-13-1'], 'ice:seq-p-13',
+          ['右', 3, 'seq-m-14-0'], 'ice:seq-p-14',
+          ['右', 3, 'seq-m-15-0'], 'ice:seq-p-15',
+          ['下', 1, 'seq-m-16-0'], ['左', 3, 'seq-m-16-1'], 'ice:seq-p-16'
+        ];
+        blocksEl.innerHTML = B.hat('再生ボタンがおされたとき') + items.map(it =>
+          typeof it === 'string' ? B.ice(it.split(':')[1]) : B.move(it[0], it[1], it[2])
+        ).join('');
+
+        const py = ['# 【初級】1番から17番まで順番に作るプログラム'];
+        const dirFn = { '上': 'move_up', '下': 'move_down', '左': 'move_left', '右': 'move_right' };
+        items.forEach(it => {
+          if (typeof it === 'string') py.push('make_ice()');
+          else py.push(`${dirFn[it[0]]}(${it[1]})`);
+        });
+        renderPythonLines(py);
+        return;
+      }
+
+      // 2. BEGINNER LOOP or FILL-IN-THE-BLANK
+      if (state.lesson === 'beginner' && (state.beginnerSub === 'compare' || state.beginnerSub === 'fillblank')) {
+        const isFill = (state.beginnerSub === 'fillblank');
+        badge.textContent = isFill ? '🧩 あなうめチャレンジ中！' : 'ブロック数：28こ（くり返しでスッキリ！）';
+
+        const sel = (key, opts) => `<select class="pg-select" onchange="updateFill('${key}', this.value)">${
+          opts.map(o => `<option value="${o}" ${state.fillAnswers[key] == o ? 'selected' : ''}>${o}</option>`).join('')
+        }</select>`;
+
+        const cDown = isFill ? sel('downRepeat', [1, 2, 3, 4]) : '<span class="pg-num">3</span>';
+        const cUp = isFill ? sel('upRepeat', [1, 2, 3, 4]) : '<span class="pg-num">3</span>';
+        const cDiagL = isFill ? sel('diagLeftRepeat', [1, 2, 3]) : '<span class="pg-num">2</span>';
+        const cDiagRDir = isFill ? sel('diagRightDir', ['右', '左', '上']) : '右';
+        const cDiagR = isFill ? sel('diagRightRepeat', [1, 2, 3]) : '<span class="pg-num">2</span>';
+
+        blocksEl.innerHTML =
+          B.hat('再生ボタンがおされたとき') +
+          B.repeat(cDown, B.ice('bl-1') + B.move('上', 1, 'bl-2')) +
+          B.setStart('bl-3') +
+          B.ice('bl-4') +
+          B.repeat(cUp, B.move('上', 1, 'bl-5') + B.ice('bl-6')) +
+          B.goStart('bl-7') +
+          B.move('左', 1, 'bl-8') +
+          B.ice('bl-9') +
+          B.setStart('bl-10') +
+          B.repeat(cDiagL, B.move('左', 1, 'bl-11') + B.move('上', 1, 'bl-12') + B.ice('bl-13')) +
+          B.goStart('bl-14') +
+          B.repeat(cDiagL, B.move('左', 1, 'bl-15') + B.move('下', 1, 'bl-16') + B.ice('bl-17')) +
+          B.goStart('bl-18') +
+          B.move('右', 2, 'bl-19') +
+          B.ice('bl-20') +
+          B.setStart('bl-21') +
+          B.repeat(cDiagR, B.move(cDiagRDir, 1, 'bl-22') + B.move('上', 1, 'bl-23') + B.ice('bl-24')) +
+          B.goStart('bl-25') +
+          B.repeat(cDiagR, B.move(cDiagRDir, 1, 'bl-26') + B.move('下', 1, 'bl-27') + B.ice('bl-28'));
+
+        const dR = isFill ? state.fillAnswers.downRepeat : 3;
+        const uR = isFill ? state.fillAnswers.upRepeat : 3;
+        const lR = isFill ? state.fillAnswers.diagLeftRepeat : 2;
+        const rR = isFill ? state.fillAnswers.diagRightRepeat : 2;
+        const rFn = (isFill && state.fillAnswers.diagRightDir === '左') ? 'move_left' : 'move_right';
+
+        renderPythonLines([
+          '# 【初級】くり返しを使って雪の結晶を作ろう！',
+          `for _ in range(${dR}):        # 下の枝 (17→15→12)`,
+          '    make_ice()',
+          '    move_up(1)',
+          '',
+          'set_start()                # 中心(9)をスタート地点に！',
+          'make_ice()',
+          '',
+          `for _ in range(${uR}):        # 上の枝 (6→3→1)`,
+          '    move_up(1)',
+          '    make_ice()',
+          'go_start()',
+          '',
+          '# 左のスタート地点(8)へ',
+          'move_left(1)',
+          'make_ice()',
+          'set_start()',
+          '',
+          `for _ in range(${lR}):        # 左上の枝 (7→2)`,
+          '    move_left(1)',
+          '    move_up(1)',
+          '    make_ice()',
+          'go_start()',
+          '',
+          `for _ in range(${lR}):        # 左下の枝 (13→14)`,
+          '    move_left(1)',
+          '    move_down(1)',
+          '    make_ice()',
+          'go_start()',
+          '',
+          '# 右のスタート地点(10)へ',
+          'move_right(2)',
+          'make_ice()',
+          'set_start()',
+          '',
+          `for _ in range(${rR}):        # 右上の枝 (5→4)`,
+          `    ${rFn}(1)`,
+          '    move_up(1)',
+          '    make_ice()',
+          'go_start()',
+          '',
+          `for _ in range(${rR}):        # 右下の枝 (11→16)`,
+          `    ${rFn}(1)`,
+          '    move_down(1)',
+          '    make_ice()'
+        ]);
+        return;
+      }
+
+      // 3. INTERMEDIATE & ADVANCED SPOT-THE-REPEATED-CODE
+      if (state.lesson === 'intermediate' || (state.lesson === 'advanced' && state.advSub === 'spot')) {
+        const isSpot = (state.lesson === 'advanced' && state.advSub === 'spot');
+        badge.textContent = isSpot
+          ? `🔍 見つけた数：${state.spottedSet.size} / 9 カ所`
+          : '🌡️ 変数＋条件分岐＋くり返し';
+
+        const tempIf = (id, spotIdx) => {
+          const found = isSpot && state.spottedSet.has(spotIdx);
+          const cls = isSpot ? `spot-target ${found ? 'spot-found' : ''}` : '';
+          const attr = isSpot ? `onclick="spotClick(${spotIdx})"` : '';
+          return B.ifElse(
+            `<span class="pg-var-pill">📦 おんど</span> &lt; <span class="pg-num">0</span>`,
+            B.ice(id),
+            B.water(id),
+            cls,
+            attr
+          );
+        };
+
+        blocksEl.innerHTML =
+          B.hat('再生ボタンがおされたとき') +
+          B.setVar('おんど', state.ondo, 'w-v1') +
+          B.setVar('しつど', state.shitsudo, 'w-v2') +
+          B.ifElse(
+            `<span class="pg-var-pill">📦 しつど</span> &gt; <span class="pg-num">70</span>`,
+            B.setVar('まっすぐの長さ', 3, 'w-if-s1') + B.setVar('ななめの長さ', 2, 'w-if-d1'),
+            B.setVar('まっすぐの長さ', 2, 'w-if-s2') + B.setVar('ななめの長さ', 1, 'w-if-d2')
+          ) +
+          B.move('上', 3, 'w-up3') +
+          B.setStart('w-set9') +
+          tempIf('w-p9', 1) +
+          B.repeat('<span class="pg-var-pill">📦 まっすぐの長さ</span>', B.move('上', 1, 'w-up-m') + tempIf('w-up-p', 2)) +
+          B.goStart('w-up-g') +
+          B.repeat('<span class="pg-var-pill">📦 まっすぐの長さ</span>', B.move('下', 1, 'w-dn-m') + tempIf('w-dn-p', 3)) +
+          B.goStart('w-dn-g') +
+          B.move('左', 1, 'w-l1') +
+          B.setStart('w-set8') +
+          tempIf('w-p8', 4) +
+          B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('左', 1, 'w-lu-1') + B.move('上', 1, 'w-lu-2') + tempIf('w-lu-p', 5)) +
+          B.goStart('w-lu-g') +
+          B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('左', 1, 'w-ld-1') + B.move('下', 1, 'w-ld-2') + tempIf('w-ld-p', 6)) +
+          B.goStart('w-ld-g') +
+          B.move('右', 2, 'w-r2') +
+          B.setStart('w-set10') +
+          tempIf('w-p10', 7) +
+          B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('右', 1, 'w-ru-1') + B.move('上', 1, 'w-ru-2') + tempIf('w-ru-p', 8)) +
+          B.goStart('w-ru-g') +
+          B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('右', 1, 'w-rd-1') + B.move('下', 1, 'w-rd-2') + tempIf('w-rd-p', 9)) +
+          B.goStart('w-rd-g');
+
+        renderPythonLines([
+          '# 【中級】温度と湿度で雪の結晶を成長させよう！',
+          `ondo = ${state.ondo}`,
+          `shitsudo = ${state.shitsudo}`,
+          '',
+          '# 湿度で枝の長さを決めるルール',
+          'if shitsudo > 70:',
+          '    massugu = 3',
+          '    naname = 2',
+          'else:',
+          '    massugu = 2',
+          '    naname = 1',
+          '',
+          '# 中心(9)に移動してスタート地点にする',
+          'move_up(3)',
+          'set_start()',
+          'if ondo < 0: make_ice() else: make_water()',
+          '',
+          '# まっすぐの枝（上・下）',
+          'for _ in range(massugu):',
+          '    move_up(1)',
+          '    if ondo < 0: make_ice() else: make_water()',
+          'go_start()',
+          '',
+          'for _ in range(massugu):',
+          '    move_down(1)',
+          '    if ondo < 0: make_ice() else: make_water()',
+          'go_start()',
+          '',
+          '# 左側のななめの枝 (8)',
+          'move_left(1)',
+          'set_start()',
+          'if ondo < 0: make_ice() else: make_water()',
+          '',
+          'for _ in range(naname):',
+          '    move_left(1)',
+          '    move_up(1)',
+          '    if ondo < 0: make_ice() else: make_water()',
+          'go_start()',
+          '',
+          'for _ in range(naname):',
+          '    move_left(1)',
+          '    move_down(1)',
+          '    if ondo < 0: make_ice() else: make_water()',
+          'go_start()',
+          '',
+          '# 右側のななめの枝 (10)',
+          'move_right(2)',
+          'set_start()',
+          'if ondo < 0: make_ice() else: make_water()',
+          '',
+          'for _ in range(naname):',
+          '    move_right(1)',
+          '    move_up(1)',
+          '    if ondo < 0: make_ice() else: make_water()',
+          'go_start()',
+          '',
+          'for _ in range(naname):',
+          '    move_right(1)',
+          '    move_down(1)',
+          '    if ondo < 0: make_ice() else: make_water()',
+          'go_start()'
+        ]);
+        return;
+      }
+
+      // 4. ADVANCED FUNCTION TABS (Level 1 & Level 2 Nested Functions)
+      if (state.lesson === 'advanced' && state.advSub === 'tabs') {
+        const isL2 = (state.advLevel === 2);
+        badge.textContent = isL2 ? '📜 関数の中に関数！超スッキリ！' : '📜 関数「ブロックをつくる」で整理！';
+
+        if (state.advTab === 'make_block') {
+          blocksEl.innerHTML =
+            B.fhat('ブロックをつくる：') +
+            B.ifElse(
+              `<span class="pg-var-pill">📦 おんど</span> &lt; <span class="pg-num">0</span>`,
+              B.ice('fn-mb-ice'),
+              B.water('fn-mb-water')
+            );
+        } else if (state.advTab === 'up_branch') {
+          blocksEl.innerHTML =
+            B.fhat('上の枝をつくる：') +
+            B.repeat('<span class="pg-var-pill">📦 まっすぐの長さ</span>', B.move('上', 1, 'fn-up-m') + B.callFn('ブロックをつくる：', 'fn-up-b')) +
+            B.goStart('fn-up-g');
+        } else if (state.advTab === 'down_branch') {
+          blocksEl.innerHTML =
+            B.fhat('下の枝を作る：') +
+            B.repeat('<span class="pg-var-pill">📦 まっすぐの長さ</span>', B.move('下', 1, 'fn-dn-m') + B.callFn('ブロックをつくる：', 'fn-dn-b')) +
+            B.goStart('fn-dn-g');
+        } else {
+          // Main program
+          const straightHtml = isL2
+            ? B.callFn('上の枝をつくる：', 'w-call-up') + B.callFn('下の枝を作る：', 'w-call-down')
+            : B.repeat('<span class="pg-var-pill">📦 まっすぐの長さ</span>', B.move('上', 1, 'w-up-m') + B.callFn('ブロックをつくる：', 'w-up-p')) +
+              B.goStart('w-up-g') +
+              B.repeat('<span class="pg-var-pill">📦 まっすぐの長さ</span>', B.move('下', 1, 'w-dn-m') + B.callFn('ブロックをつくる：', 'w-dn-p')) +
+              B.goStart('w-dn-g');
+
+          blocksEl.innerHTML =
+            B.hat('再生ボタンがおされたとき') +
+            B.setVar('おんど', state.ondo, 'w-v1') +
+            B.setVar('しつど', state.shitsudo, 'w-v2') +
+            B.ifElse(
+              `<span class="pg-var-pill">📦 しつど</span> &gt; <span class="pg-num">70</span>`,
+              B.setVar('まっすぐの長さ', 3, 'w-if-s1') + B.setVar('ななめの長さ', 2, 'w-if-d1'),
+              B.setVar('まっすぐの長さ', 2, 'w-if-s2') + B.setVar('ななめの長さ', 1, 'w-if-d2')
+            ) +
+            B.move('上', 3, 'w-up3') +
+            B.setStart('w-set9') +
+            B.callFn('ブロックをつくる：', 'w-p9') +
+            straightHtml +
+            B.move('左', 1, 'w-l1') +
+            B.setStart('w-set8') +
+            B.callFn('ブロックをつくる：', 'w-p8') +
+            B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('左', 1, 'w-lu-1') + B.move('上', 1, 'w-lu-2') + B.callFn('ブロックをつくる：', 'w-lu-p')) +
+            B.goStart('w-lu-g') +
+            B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('左', 1, 'w-ld-1') + B.move('下', 1, 'w-ld-2') + B.callFn('ブロックをつくる：', 'w-ld-p')) +
+            B.goStart('w-ld-g') +
+            B.move('右', 2, 'w-r2') +
+            B.setStart('w-set10') +
+            B.callFn('ブロックをつくる：', 'w-p10') +
+            B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('右', 1, 'w-ru-1') + B.move('上', 1, 'w-ru-2') + B.callFn('ブロックをつくる：', 'w-ru-p')) +
+            B.goStart('w-ru-g') +
+            B.repeat('<span class="pg-var-pill">📦 ななめの長さ</span>', B.move('右', 1, 'w-rd-1') + B.move('下', 1, 'w-rd-2') + B.callFn('ブロックをつくる：', 'w-rd-p')) +
+            B.goStart('w-rd-g');
+        }
+
+        renderPythonLines([
+          '# 【上級】関数(def)でスッキリまとめよう！',
+          'def make_block():          # 📜 ブロックをつくる',
+          '    if ondo < 0:',
+          '        make_ice()',
+          '    else:',
+          '        make_water()',
+          '',
+          'def up_branch():           # 📜 上の枝をつくる',
+          '    for _ in range(massugu):',
+          '        move_up(1)',
+          '        make_block()',
+          '    go_start()',
+          '',
+          'def down_branch():         # 📜 下の枝を作る',
+          '    for _ in range(massugu):',
+          '        move_down(1)',
+          '        make_block()',
+          '    go_start()',
+          '',
+          '# --- メインプログラム ---',
+          `ondo = ${state.ondo}`,
+          `shitsudo = ${state.shitsudo}`,
+          'massugu = 3 if shitsudo > 70 else 2',
+          'naname  = 2 if shitsudo > 70 else 1',
+          'move_up(3); set_start(); make_block()',
+          'up_branch()                # 関数をよぶだけ！',
+          'down_branch()',
+          'move_left(1); set_start(); make_block()',
+          'for _ in range(naname): move_left(1); move_up(1); make_block()',
+          'go_start()',
+          'for _ in range(naname): move_left(1); move_down(1); make_block()',
+          'go_start()',
+          'move_right(2); set_start(); make_block()',
+          'for _ in range(naname): move_right(1); move_up(1); make_block()',
+          'go_start()',
+          'for _ in range(naname): move_right(1); move_down(1); make_block()',
+          'go_start()'
+        ]);
+      }
+    }
+
+    // =========================================================================
+    // 9. LESSON CONTROLS RENDERING
+    // =========================================================================
+    function renderLessonControls() {
+      const area = document.getElementById('lesson-controls-area');
+      const codeBar = document.getElementById('code-view-bar');
+      const codeArea = document.getElementById('code-display-area');
+      const sandboxPanel = document.getElementById('sandbox-panel');
+
+      codeBar.classList.remove('hidden');
+      codeArea.classList.remove('hidden');
+      sandboxPanel.classList.add('hidden');
+
+      // --- BEGINNER ---
+      if (state.lesson === 'beginner') {
+        const subTabBtn = (id, label) => `
+          <button onclick="setBeginnerSub('${id}')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+            state.beginnerSub === id ? 'bg-sky-500 text-white shadow' : 'bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200'
+          }">${label}</button>`;
+
+        let bodyHtml = '';
+        if (state.beginnerSub === 'explorer') {
+          codeBar.classList.add('hidden');
+          codeArea.classList.add('hidden');
+          bodyHtml = `
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-black text-sky-900 text-sm sm:text-base">
+                  🎨 左のマス目をタップして、17この雪の結晶をぬってみよう！
+                </div>
+                <span class="px-3 py-1 rounded-full font-black text-sm ${state.explorerCubes.size === 17 ? 'bg-emerald-500 text-white' : 'bg-white text-sky-900 border border-sky-300'}">
+                  ぬった数：${state.explorerCubes.size} / 17 こ
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleSym('v')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${state.symV ? 'bg-rose-500 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-300'}">
+                  ↔️ <ruby>左右対称<rt>さゆうたいしょう</rt></ruby>ライン：${state.symV ? 'ON' : 'OFF'}
+                </button>
+                <button onclick="toggleSym('h')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${state.symH ? 'bg-rose-500 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-300'}">
+                  ↕️ <ruby>上下対称<rt>じょうげたいしょう</rt></ruby>ライン：${state.symH ? 'ON' : 'OFF'}
+                </button>
+                <button onclick="paintAll17()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300">
+                  ✨ お手本をぜんぶぬる
+                </button>
+                <button onclick="clearExplorer()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300">
+                  🧹 ぜんぶ消す
+                </button>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-sky-200 text-xs sm:text-sm font-bold text-slate-700">
+                <div class="text-sky-900 font-black mb-1">🔍 対称ペアをみつけよう！</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><span class="text-rose-600">左右ペア：</span> 2↔4, 7↔5, 8↔10, 13↔11, 14↔16</div>
+                  <div><span class="text-indigo-600">上下ペア：</span> 1↔17, 3↔15, 6↔12, 2↔14, 4↔16</div>
+                </div>
+              </div>
+            </div>`;
+        } else if (state.beginnerSub === 'compare') {
+          bodyHtml = `
+            <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button onclick="setBeginnerProg('seq')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${state.beginnerProg === 'seq' ? 'bg-amber-500 text-white shadow' : 'bg-white text-amber-900 border border-amber-300'}">
+                  📝 ステップ4：じゅんばん (42ブロック)
+                </button>
+                <button onclick="setBeginnerProg('loop')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${state.beginnerProg === 'loop' ? 'bg-emerald-500 text-white shadow' : 'bg-white text-emerald-900 border border-emerald-300'}">
+                  🔁 ステップ7：くり返し (28ブロック)
+                </button>
+              </div>
+              <div class="text-xs font-extrabold text-amber-900">
+                💡 くり返しを使うと <span class="text-emerald-600 text-sm">33%スッキリ！</span>
+              </div>
+            </div>`;
+        } else if (state.beginnerSub === 'fillblank') {
+          bodyHtml = `
+            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 text-xs sm:text-sm font-bold text-emerald-950">
+              🧩 <b>あなうめチャレンジ！</b> 下の日本語ブロックの中にある黄色いメニューを選んで、<b>「▶ 再生」</b>ボタンで17この雪の結晶を完成させよう！
+            </div>`;
+        }
+
+        area.innerHTML = `
+          <div class="flex flex-wrap gap-2 mb-2">
+            ${subTabBtn('explorer', '🎨 1. 観察＆対称パズル')}
+            ${subTabBtn('compare', '🔁 2. じゅんばん vs くり返し')}
+            ${subTabBtn('fillblank', '🧩 3. あなうめチャレンジ')}
+          </div>
+          ${bodyHtml}`;
+        return;
+      }
+
+      // --- INTERMEDIATE ---
+      if (state.lesson === 'intermediate') {
+        const exp = state.experiments[state.activeExpIdx];
+        area.innerHTML = `
+          <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-2xl p-3.5 space-y-3">
+            <!-- Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-xl p-2.5 border border-orange-200 shadow-sm">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-xs font-black text-orange-700">🌡️ おんど（0℃より低いと氷！）</span>
+                  <span class="text-base font-black ${state.ondo < 0 ? 'text-sky-600' : 'text-rose-500'}">${state.ondo}℃</span>
+                </div>
+                <input type="range" min="-10" max="10" value="${state.ondo}" oninput="setWeather('ondo', this.value)" class="w-full accent-orange-500 cursor-pointer" />
+                <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                  <span>-10℃ ❄️</span><span class="text-sky-600 font-black">0℃</span><span>+10℃ 💧</span>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl p-2.5 border border-sky-200 shadow-sm">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="text-xs font-black text-sky-700">💧 しつど（70%より大きいと大！）</span>
+                  <span class="text-base font-black text-sky-700">${state.shitsudo}%</span>
+                </div>
+                <input type="range" min="10" max="100" step="5" value="${state.shitsudo}" oninput="setWeather('shitsudo', this.value)" class="w-full accent-sky-500 cursor-pointer" />
+                <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                  <span>10% 小</span><span class="text-sky-600 font-black">70%</span><span>100% 大</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Textbook Presets -->
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="applyWeatherPreset(-5, 80)" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-600 text-white shadow-sm">完成図A：大きな氷 (-5℃/80%)</button>
+              <button onclick="applyWeatherPreset(5, 80)" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">完成図B：大きな水 (5℃/80%)</button>
+              <button onclick="applyWeatherPreset(-5, 30)" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-500 hover:bg-cyan-600 text-white shadow-sm">完成図C：小さな氷 (-5℃/30%)</button>
+              <button onclick="applyWeatherPreset(5, 30)" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-500 hover:bg-indigo-600 text-white shadow-sm">チャレンジ：小さな水 (5℃/30%)</button>
+            </div>
+
+            <!-- Interactive Experiment Log -->
+            <div class="bg-white rounded-xl p-2.5 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-black text-amber-800">🧪 実験ワーク：</span>
+                ${[0,1,2].map(i => `<button onclick="selectExp(${i})" class="px-2 py-0.5 rounded-lg font-extrabold ${state.activeExpIdx === i ? 'bg-amber-400 text-amber-950' : 'bg-amber-50 text-amber-800'}">実験${i+1}</button>`).join('')}
+                <span class="text-slate-500 font-bold ml-1">予想：</span>
+                <select onchange="setExpPred('predCube', this.value)" class="border border-sky-300 rounded-lg px-1.5 py-0.5 font-bold text-sky-900">
+                  <option value="ice" ${exp.predCube === 'ice' ? 'selected' : ''}>❄️ 氷キューブ</option>
+                  <option value="water" ${exp.predCube === 'water' ? 'selected' : ''}>💧 水キューブ</option>
+                </select>
+                <select onchange="setExpPred('predSize', this.value)" class="border border-sky-300 rounded-lg px-1.5 py-0.5 font-bold text-sky-900">
+                  <option value="big" ${exp.predSize === 'big' ? 'selected' : ''}>大きい(17こ)</option>
+                  <option value="small" ${exp.predSize === 'small' ? 'selected' : ''}>小さい(11こ)</option>
+                </select>
+              </div>
+              <div class="font-extrabold text-emerald-700">${exp.result || '▶ 再生でたしかめよう！'}</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // --- ADVANCED ---
+      if (state.lesson === 'advanced') {
+        const subBtn = (id, label) => `
+          <button onclick="setAdvSub('${id}')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+            state.advSub === id ? 'bg-pink-500 text-white shadow' : 'bg-pink-50 text-pink-900 hover:bg-pink-100 border border-pink-200'
+          }">${label}</button>`;
+
+        let body = '';
+        if (state.advSub === 'spot') {
+          body = `
+            <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-bold text-pink-950">
+                🔍 同じ「もし おんど &lt; 0 なら...」ブロックをクリックして9カ所みつけよう！
+              </div>
+              <div class="flex gap-2">
+                <button onclick="spotAll9()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-pink-500 hover:bg-pink-600 text-white shadow">✨ 9カ所をぜんぶ見つける！</button>
+                <button onclick="setAdvSub('tabs')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-500 hover:bg-indigo-600 text-white shadow">🪄 関数でスッキリまとめる！</button>
+              </div>
+            </div>`;
+        } else {
+          const tabs = state.advLevel === 1
+            ? [['main', '📋 メインプログラム'], ['make_block', '📜 ブロックをつくる']]
+            : [['main', '📋 メインプログラム'], ['make_block', '📜 ブロックをつくる'], ['up_branch', '📜 上の枝をつくる'], ['down_branch', '📜 下の枝を作る']];
+
+          body = `
+            <div class="bg-pink-50/80 border-2 border-pink-200 rounded-2xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-black text-pink-900">📂 プレイグラム「タブ表示ボタン」モード（再生すると自動で切りかわるよ！）</div>
+                <div class="flex gap-1 bg-white p-0.5 rounded-xl border border-pink-200">
+                  <button onclick="setAdvLevel(1)" class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${state.advLevel === 1 ? 'bg-pink-500 text-white' : 'text-pink-900'}">Lv1: ブロック関数</button>
+                  <button onclick="setAdvLevel(2)" class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${state.advLevel === 2 ? 'bg-pink-500 text-white' : 'text-pink-900'}">Lv2: 関数の中に関数！</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${tabs.map(([id, label]) => `
+                  <button onclick="setAdvTab('${id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                    state.advTab === id ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow' : 'bg-white text-pink-900 border border-pink-200 hover:bg-pink-100'
+                  }">${label}</button>`).join('')}
+              </div>
+            </div>`;
+        }
+
+        area.innerHTML = `
+          <div class="flex flex-wrap gap-2 mb-2">
+            ${subBtn('spot', '🔍 1. おなじ処理さがし (9カ所)')}
+            ${subBtn('tabs', '📜 2. 関数タブエディタ')}
+          </div>
+          ${body}`;
+        return;
+      }
+
+      // --- SANDBOX ---
+      if (state.lesson === 'sandbox') {
+        codeBar.classList.add('hidden');
+        codeArea.classList.add('hidden');
+        sandboxPanel.classList.remove('hidden');
+        area.innerHTML = '';
+      }
+    }
+
+    // =========================================================================
+    // 10. INTERACTION HANDLERS
+    // =========================================================================
+    function switchLesson(lesson) {
+      stopPlaying();
+      state.lesson = lesson;
+
+      // Update nav tab styles
+      ['beginner', 'intermediate', 'advanced', 'sandbox', 'quiz'].forEach(id => {
+        const el = document.getElementById('tab-' + id);
+        if (id === lesson) {
+          el.className = 'lesson-tab px-3 py-2.5 rounded-2xl font-black text-xs sm:text-sm border-2 border-sky-600 bg-gradient-to-b from-sky-400 to-blue-600 text-white shadow-md scale-[1.02] transition flex items-center justify-center gap-1.5' + (id === 'quiz' ? ' col-span-2 sm:col-span-1' : '');
+        } else {
+          el.className = 'lesson-tab px-3 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-sky-200 bg-white/90 hover:bg-sky-50 text-sky-900 shadow-sm transition flex items-center justify-center gap-1.5' + (id === 'quiz' ? ' col-span-2 sm:col-span-1' : '');
+        }
+      });
+
+      const ws = document.getElementById('workspace-layout');
+      const qz = document.getElementById('quiz-section');
+      const gridSw = document.getElementById('grid-size-switcher');
+
+      if (lesson === 'quiz') {
+        ws.classList.add('hidden');
+        qz.classList.remove('hidden');
+        renderQuiz();
+        return;
+      } else {
+        ws.classList.remove('hidden');
+        qz.classList.add('hidden');
+      }
+
+      gridSw.classList.toggle('hidden', lesson !== 'sandbox');
+      if (lesson !== 'sandbox' && state.gridSize !== 7) {
+        setGridSize(7);
+      }
+
+      if (lesson === 'beginner') setHakase('【初級】雪の結晶には「左右対称・上下対称」と「くり返し」のひみつがあるよ！');
+      if (lesson === 'intermediate') setHakase('【中級】温度と湿度のスライダーを動かして、雪の結晶がどう変化するか実験しよう！');
+      if (lesson === 'advanced') setHakase('【上級】同じ処理を「関数」にまとめると、プログラムが積み木みたいにスッキリするぞ！');
+      if (lesson === 'sandbox') setHakase('【自由Python道場】本物のPythonコードを書いてロボットを動かしてみよう！ブロックボタンからも追加できるよ！');
+
+      eraserReset();
+      renderLessonControls();
+      if (lesson !== 'sandbox') renderCodePanels();
+    }
+
+    function setBeginnerSub(sub) {
+      state.beginnerSub = sub;
+      eraserReset();
+      renderLessonControls();
+      renderCodePanels();
+      renderGrid();
+    }
+
+    function setBeginnerProg(p) {
+      state.beginnerProg = p;
+      eraserReset();
+      renderLessonControls();
+      renderCodePanels();
+    }
+
+    function updateFill(key, val) {
+      state.fillAnswers[key] = val;
+      eraserReset();
+      renderCodePanels();
+    }
+
+    function toggleExplorerCell(key) {
+      if (state.explorerCubes.has(key)) {
+        state.explorerCubes.delete(key);
+      } else {
+        state.explorerCubes.add(key);
+        playSound('ice');
+      }
+      renderGrid();
+      renderLessonControls();
+      if (state.explorerCubes.size === 17 && TARGET_17_KEYS.every(k => state.explorerCubes.has(k))) {
+        playSound('clear');
+        showClearModal('17この雪の結晶をパーフェクトにぬれたね！左右対称・上下対称ラインもONにしてみてみよう！');
+      }
+    }
+
+    function toggleSym(axis) {
+      if (axis === 'v') state.symV = !state.symV;
+      if (axis === 'h') state.symH = !state.symH;
+      renderGrid();
+      renderLessonControls();
+    }
+
+    function paintAll17() {
+      state.explorerCubes = new Set(TARGET_17_KEYS);
+      playSound('ice');
+      renderGrid();
+      renderLessonControls();
+    }
+
+    function clearExplorer() {
+      state.explorerCubes.clear();
+      renderGrid();
+      renderLessonControls();
+    }
+
+    function setWeather(key, val) {
+      state[key] = Number(val);
+      eraserReset();
+      renderLessonControls();
+      renderCodePanels();
+    }
+
+    function applyWeatherPreset(ondo, shitsudo) {
+      state.ondo = ondo;
+      state.shitsudo = shitsudo;
+      eraserReset();
+      renderLessonControls();
+      renderCodePanels();
+      togglePlay();
+    }
+
+    function selectExp(idx) {
+      state.activeExpIdx = idx;
+      renderLessonControls();
+    }
+
+    function setExpPred(key, val) {
+      state.experiments[state.activeExpIdx][key] = val;
+    }
+
+    function setAdvSub(sub) {
+      state.advSub = sub;
+      eraserReset();
+      renderLessonControls();
+      renderCodePanels();
+    }
+
+    function setAdvLevel(lv) {
+      state.advLevel = lv;
+      state.advTab = 'main';
+      eraserReset();
+      renderLessonControls();
+      renderCodePanels();
+    }
+
+    function setAdvTab(tab) {
+      state.advTab = tab;
+      renderLessonControls();
+      renderCodePanels();
+    }
+
+    function spotClick(idx) {
+      state.spottedSet.add(idx);
+      playSound('ice');
+      renderCodePanels();
+      if (state.spottedSet.size === 9) {
+        playSound('clear');
+        setHakase('すごい！9カ所ぜんぶ見つけたね！「🪄 関数でスッキリまとめる！」をおしてみよう！');
+      }
+    }
+
+    function spotAll9() {
+      for (let i = 1; i <= 9; i++) state.spottedSet.add(i);
+      playSound('clear');
+      renderCodePanels();
+      setHakase('9カ所ぜんぶ見つかったぞ！同じ処理を何回も書くのは大変じゃから、関数にまとめよう！');
+    }
+
+    // --- Sandbox Presets ---
+    const SANDBOX_PRESETS = {
+      beginner: `# 🌟 初級：くり返しで雪の結晶！
+for _ in range(3):
+    make_ice()
+    move_up(1)
+set_start()
+make_ice()
+for _ in range(3):
+    move_up(1)
+    make_ice()
+go_start()
+move_left(1)
+make_ice()
+set_start()
+for _ in range(2):
+    move_left(1)
+    move_up(1)
+    make_ice()
+go_start()
+for _ in range(2):
+    move_left(1)
+    move_down(1)
+    make_ice()
+go_start()
+move_right(2)
+make_ice()
+set_start()
+for _ in range(2):
+    move_right(1)
+    move_up(1)
+    make_ice()
+go_start()
+for _ in range(2):
+    move_right(1)
+    move_down(1)
+    make_ice()`,
+      intermediate: `# 🌡️ 中級：おんど・しつどを変えて実験！
+ondo = -5
+shitsudo = 80
+
+if shitsudo > 70:
+    massugu = 3
+    naname = 2
+else:
+    massugu = 2
+    naname = 1
+
+def make_block():
+    if ondo < 0:
+        make_ice()
+    else:
+        make_water()
+
+move_up(3)
+set_start()
+make_block()
+for _ in range(massugu):
+    move_up(1)
+    make_block()
+go_start()
+for _ in range(massugu):
+    move_down(1)
+    make_block()
+go_start()
+move_left(1)
+set_start()
+make_block()
+for _ in range(naname):
+    move_left(1)
+    move_up(1)
+    make_block()
+go_start()
+for _ in range(naname):
+    move_left(1)
+    move_down(1)
+    make_block()
+go_start()
+move_right(2)
+set_start()
+make_block()
+for _ in range(naname):
+    move_right(1)
+    move_up(1)
+    make_block()
+go_start()
+for _ in range(naname):
+    move_right(1)
+    move_down(1)
+    make_block()`,
+      advanced: `# 🎓 上級：関数の中に関数！
+ondo = -5
+massugu = 3
+naname = 2
+
+def make_block():
+    if ondo < 0:
+        make_ice()
+    else:
+        make_water()
+
+def up_branch():
+    for _ in range(massugu):
+        move_up(1)
+        make_block()
+    go_start()
+
+def down_branch():
+    for _ in range(massugu):
+        move_down(1)
+        make_block()
+    go_start()
+
+move_up(3)
+set_start()
+make_block()
+up_branch()
+down_branch()`,
+      big9: `# ❄️ 超ビッグ結晶（9×9グリッド）
+move_up(4)
+set_start()
+make_ice()
+for _ in range(4):
+    move_up(1)
+    make_ice()
+go_start()
+for _ in range(4):
+    move_down(1)
+    make_ice()
+go_start()
+move_left(1)
+set_start()
+make_ice()
+for _ in range(3):
+    move_left(1)
+    move_up(1)
+    make_ice()
+go_start()
+for _ in range(3):
+    move_left(1)
+    move_down(1)
+    make_ice()
+go_start()
+move_right(2)
+set_start()
+make_ice()
+for _ in range(3):
+    move_right(1)
+    move_up(1)
+    make_ice()
+go_start()
+for _ in range(3):
+    move_right(1)
+    move_down(1)
+    make_ice()`,
+      mix: `# 💧 氷と水のキラキラミックス結晶！
+move_up(3)
+set_start()
+make_water()
+for _ in range(3):
+    move_up(1)
+    make_ice()
+go_start()
+for _ in range(3):
+    move_down(1)
+    make_ice()
+go_start()
+for _ in range(3):
+    move_left(1)
+    make_water()
+go_start()
+for _ in range(3):
+    move_right(1)
+    make_water()`
+    };
+
+    function loadSandboxPreset(key) {
+      if (key === 'big9') setGridSize(9);
+      else if (state.gridSize !== 7) setGridSize(7);
+      document.getElementById('py-editor').value = SANDBOX_PRESETS[key];
+      document.getElementById('py-error-box').classList.add('hidden');
+      eraserReset();
+    }
+
+    function appendPy(snippet) {
+      const ed = document.getElementById('py-editor');
+      ed.value = (ed.value.trimEnd() ? ed.value.trimEnd() + '\n' : '') + snippet + '\n';
+      playSound('hop');
+    }
+
+    function runSandboxNow() {
+      eraserReset();
+      togglePlay();
+    }
+
+    // =========================================================================
+    // 11. CERTIFICATION QUIZ & PRINTABLE CERTIFICATE (Tab 5)
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        q: '(1) 雪の結晶の形が変わる理由として正しいものはどれかな？',
+        opts: ['温度と湿度', '曜日', '時間'],
+        ans: 0
+      },
+      {
+        q: '(2) 温度が0度より低いとき、プログラムはどちらのブロックを作るかな？',
+        opts: ['氷ブロック', '水ブロック'],
+        ans: 0
+      },
+      {
+        q: '(3) 湿度が高いとき、枝の長さはどうなるかな？',
+        opts: ['長くなる', '短くなる'],
+        ans: 0
+      },
+      {
+        q: '(4) どうして「温度」「湿度」を変数にしたのかな？',
+        opts: ['数字が変わるから', '色が変わるから'],
+        ans: 0
+      },
+      {
+        q: '(5) 雪の結晶には、同じ形が何回も出てきたね。そんなとき便利なのは3つのうちどれ？',
+        opts: ['関数', 'コメント', 'スタート地点'],
+        ans: 0
+      },
+      {
+        q: '(6) 次のうち、プログラマーと科学者に共通することはどれかな？',
+        opts: ['分からないことは試してみる', '答えを予想しない', '一度も実験しない'],
+        ans: 0
+      },
+      {
+        q: '(7) もし「温度 = 5」「湿度 = 30」に変えたら、雪の結晶はどうなるかな？',
+        opts: ['小さな水キューブの結晶（11こ）', '大きな氷キューブの結晶（17こ）', '小さな氷キューブの結晶（11こ）'],
+        ans: 0,
+        tryBtn: true
+      },
+      {
+        q: '(8) 【初級ボーナス】雪の結晶の完成図Aは、キューブが全部で何こあるかな？',
+        opts: ['17こ', '11こ', '20こ'],
+        ans: 0
+      },
+      {
+        q: '(9) 【初級ボーナス】スタート地点にいつでももどれるブロックはどれ？',
+        opts: ['スタート地点にもどる', '消しゴムボタン', '再生ボタンがおされたとき'],
+        ans: 0
+      },
+      {
+        q: '(10) 【中級ボーナス】プログラムで雪の結晶が大きくなる湿度のルールは？',
+        opts: ['70%より大きい', '30%より小さい', '0%とおなじ'],
+        ans: 0
+      }
+    ];
+
+    let quizMode = 7;
+    let quizAnswers = {};
+
+    function setQuizMode(n) {
+      quizMode = n;
+      quizAnswers = {};
+      document.getElementById('certificate-wrapper').classList.add('hidden');
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      document.getElementById('qmode-7').className = quizMode === 7
+        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500 text-white shadow'
+        : 'px-3 py-1.5 rounded-xl text-xs font-extrabold text-sky-900';
+      document.getElementById('qmode-10').className = quizMode === 10
+        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500 text-white shadow'
+        : 'px-3 py-1.5 rounded-xl text-xs font-extrabold text-sky-900';
+
+      const list = document.getElementById('quiz-questions');
+      list.innerHTML = QUIZ_DATA.slice(0, quizMode).map((item, qi) => `
+        <div id="qcard-${qi}" class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4">
+          <div class="font-black text-sky-950 text-sm sm:text-base mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span>${item.q}</span>
+            ${item.tryBtn ? `<button onclick="testQ7InSim()" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-500 text-amber-950 shadow-sm">🔬 シミュレーターで試す！</button>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${item.opts.map((opt, oi) => `
+              <button onclick="selectQuizOpt(${qi}, ${oi})" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${
+                quizAnswers[qi] === oi
+                  ? 'bg-sky-500 text-white border-sky-600 shadow'
+                  : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-100'
+              }">${opt}</button>`).join('')}
+          </div>
+          <div id="qfb-${qi}" class="mt-2 text-xs font-extrabold hidden"></div>
+        </div>`).join('');
+    }
+
+    function selectQuizOpt(qi, oi) {
+      quizAnswers[qi] = oi;
+      playSound('hop');
+      renderQuiz();
+    }
+
+    function testQ7InSim() {
+      switchLesson('intermediate');
+      applyWeatherPreset(5, 30);
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      for (let i = 0; i < quizMode; i++) {
+        const fb = document.getElementById(`qfb-${i}`);
+        const card = document.getElementById(`qcard-${i}`);
+        fb.classList.remove('hidden');
+        if (quizAnswers[i] === QUIZ_DATA[i].ans) {
+          score++;
+          fb.textContent = '⭕ せいかい！すばらしい！';
+          fb.className = 'mt-2 text-xs font-black text-emerald-600';
+          card.classList.replace('border-sky-200', 'border-emerald-400');
+        } else {
+          fb.textContent = `❌ おしい！こたえは「${QUIZ_DATA[i].opts[QUIZ_DATA[i].ans]}」だよ！`;
+          fb.className = 'mt-2 text-xs font-black text-rose-600';
+          card.classList.replace('border-sky-200', 'border-rose-400');
+        }
+      }
+      playSound('clear');
+      document.getElementById('cert-score-badge').textContent = `スコア：${score} / ${quizMode} 問せいかい！`;
+      document.getElementById('certificate-wrapper').classList.remove('hidden');
+      document.getElementById('certificate-wrapper').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateCertName() {
+      const val = document.getElementById('cert-name-input').value.trim();
+      document.getElementById('cert-name-display').textContent = val || '雪の結晶研究員';
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      initSnowBg();
+      setSpeed(260);
+      setCodeView('both');
+      document.getElementById('py-editor').value = SANDBOX_PRESETS.intermediate;
+      switchLesson('beginner');
+    };
+  </script>
+</body>
+</html>
